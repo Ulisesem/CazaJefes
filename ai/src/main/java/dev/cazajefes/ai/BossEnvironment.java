@@ -6,6 +6,13 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
 public interface BossEnvironment {
+    default double jumpHeight(CustomBoss boss){return 1.45;}
+    default int jumpCooldown(CustomBoss boss){return 12;}
+    default double hopHeight(CustomBoss boss){return 1.05;}
+    default int hopPause(CustomBoss boss){return 6;}
+    default boolean flying(CustomBoss boss){return switch(boss.body().getType()){case BEE,BAT,PARROT,ALLAY,VEX,GHAST,PHANTOM->true;default->false;};}
+    default void jumped(CustomBoss boss,boolean hopping){}
+    default void landed(CustomBoss boss,boolean hopping){}
     default boolean pursueFlyingPlayers(CustomBoss boss){return false;}
     default double climbSpeed(CustomBoss boss){return .35;}
     default double climbRange(CustomBoss boss){return 6;}

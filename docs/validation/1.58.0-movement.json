@@ -1,0 +1,25 @@
+{
+  "version": "1.58.0",
+  "clientDate": "2026-12-05",
+  "compiler": "JDK 21 javac",
+  "testRunner": "JUnitCore sin sockets",
+  "tests": {
+    "ai": 54,
+    "CazaJefes": 350
+  },
+  "totalTests": 404,
+  "gradle": "Bloqueado por conexión local entre procesos",
+  "paperMultiplayer": "No ejecutado: acceso de red local no disponible",
+  "checks": [
+    "salto de escalón",
+    "altura limitada sin levitación",
+    "saltos y pausas de slime",
+    "saltos de magma cube",
+    "retroceso sin cancelar FSM",
+    "recuperación de persecución",
+    "prioridad de impulso de rare",
+    "excavación denegada con objetivo elevado",
+    "rutas de cuevas admitidas",
+    "reparto de efecto central a 128 observadores simulados pese a presupuesto global de auras agotado"
+  ]
+}

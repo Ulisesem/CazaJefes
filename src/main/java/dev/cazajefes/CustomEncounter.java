@@ -97,6 +97,7 @@ final class CustomEncounter implements BossEnvironment {
         return boss!=null&&boss.state()==dev.cazajefes.ai.BossState.ATTACKING;
     }
 
+    boolean recoil(org.bukkit.entity.Entity entity,org.bukkit.util.Vector velocity,int recovery){if(!(loop.get(entity.getUniqueId()) instanceof KinematicBoss boss))return false;boss.recoil(velocity,recovery);return true;}
     boolean push(org.bukkit.entity.Entity entity,org.bukkit.util.Vector velocity){
         if(!(loop.get(entity.getUniqueId()) instanceof KinematicBoss boss))return false;
         displacement.remove(entity.getUniqueId());
@@ -106,6 +107,12 @@ final class CustomEncounter implements BossEnvironment {
 
     void stop(){loop.stop();stages.clear();displacement.clear();caves.stop();}
 
+    @Override public double jumpHeight(CustomBoss boss){var d=definition(boss);return d==null?1.45:BossTuning.number(BossTuning.section(d,"mobility"),"jumpHeight",1.45,0,3);}
+    @Override public int jumpCooldown(CustomBoss boss){var d=definition(boss);return d==null?12:(int)BossTuning.number(BossTuning.section(d,"mobility"),"jumpCooldownTicks",12,4,60);}
+    @Override public double hopHeight(CustomBoss boss){var d=definition(boss);return d==null?1.05:BossTuning.number(BossTuning.section(d,"mobility"),"slimeHopHeight",1.05,.3,2);}
+    @Override public int hopPause(CustomBoss boss){var d=definition(boss);return d==null?6:(int)BossTuning.number(BossTuning.section(d,"mobility"),"slimeHopPauseTicks",6,2,30);}
+    @Override public void jumped(CustomBoss boss,boolean hopping){if(hopping)boss.body().getWorld().playSound(boss.body().getLocation(),boss.body().getType()==org.bukkit.entity.EntityType.MAGMA_CUBE?org.bukkit.Sound.ENTITY_MAGMA_CUBE_JUMP:org.bukkit.Sound.ENTITY_SLIME_JUMP,.55f,1.1f);}
+    @Override public void landed(CustomBoss boss,boolean hopping){if(hopping)boss.body().getWorld().playSound(boss.body().getLocation(),org.bukkit.Sound.ENTITY_SLIME_SQUISH,.4f,.8f);}
     @Override public boolean pursueFlyingPlayers(CustomBoss boss){var d=definition(boss);return d!=null&&BossTuning.flag(BossTuning.section(d,"mobility"),"pursueFlyingPlayers",false);}
     @Override public double climbSpeed(CustomBoss boss){var d=definition(boss);return d==null?.35:BossTuning.number(BossTuning.section(d,"mobility"),"climbSpeed",.35,0,.6);}
     @Override public double climbRange(CustomBoss boss){var d=definition(boss);return d==null?6:BossTuning.number(BossTuning.section(d,"mobility"),"climbRange",6,0,12);}

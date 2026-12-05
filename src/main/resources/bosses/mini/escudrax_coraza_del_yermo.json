@@ -24,7 +24,11 @@
       "pursueFlyingPlayers": false,
       "climbSpeed": 0.35,
       "climbRange": 6,
-      "waterWalking": true
+      "waterWalking": true,
+      "jumpHeight": 1.45,
+      "jumpCooldownTicks": 12,
+      "slimeHopHeight": 1.05,
+      "slimeHopPauseTicks": 6
     },
     "eggParticles": {
       "radius": 3,
@@ -88,7 +92,10 @@
       "tntCooldownTicks": 160,
       "fuseTicks": 30,
       "blastRadius": 3,
-      "playerDamage": 6
+      "playerDamage": 6,
+      "onlyInCaves": true,
+      "maxTargetHeightDifference": 0.05,
+      "roofScan": 12
     },
     "armadilloShell": {
       "cooldownMillis": 15000,
@@ -96,6 +103,18 @@
       "incomingMultiplier": 0.65,
       "healFraction": 0.005,
       "maximumHeal": 8
+    },
+    "hitReaction": {
+      "enabled": true,
+      "horizontal": 0.36,
+      "vertical": 0.18,
+      "enchantBonus": 0.12,
+      "damageScale": 0.005,
+      "maximumHorizontal": 1.2,
+      "recoveryTicks": 6
+    },
+    "deathVisuals": {
+      "audienceRadius": 64
     }
   },
   "ai": {

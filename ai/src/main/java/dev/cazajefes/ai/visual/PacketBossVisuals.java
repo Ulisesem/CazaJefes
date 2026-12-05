@@ -36,10 +36,8 @@ public final class PacketBossVisuals implements BossVisuals {
     private static final AtomicInteger VIRTUAL_IDS=new AtomicInteger(Integer.MAX_VALUE);
     private static final Vector3f ZERO=new Vector3f(0,0,0);
 
-    @Override public View boss(LivingEntity body){
-        body.setVisibleByDefault(false);
-        return new PacketView(body.getEntityId(),body.getUniqueId(),SpigotConversionUtil.fromBukkitEntityType(body.getType()),body,null,0);
-    }
+    @Override public View boss(LivingEntity body){return boss(body,RANGE);}
+    public View boss(LivingEntity body,double range){body.setVisibleByDefault(false);return new PacketView(body.getEntityId(),body.getUniqueId(),SpigotConversionUtil.fromBukkitEntityType(body.getType()),body,null,0,Math.clamp(range,32,96));}
 
     @Override public View projectile(Location origin){
         return projectile(origin,Projectile.ARROW);
@@ -80,7 +78,7 @@ public final class PacketBossVisuals implements BossVisuals {
         private final EntityType species;
         private final LivingEntity body;
         private final ItemStack helmet;
-        private final double offset;
+        private final double offset,range;
         private final Set<UUID> viewers=new HashSet<>();
         private Location previous;
         private boolean closed;
@@ -90,6 +88,10 @@ public final class PacketBossVisuals implements BossVisuals {
         private int lastShell=-1;
 
         PacketView(int id,UUID uuid,EntityType species,LivingEntity body,ItemStack helmet,double offset){
+            this(id,uuid,species,body,helmet,offset,RANGE);
+        }
+        PacketView(int id,UUID uuid,EntityType species,LivingEntity body,ItemStack helmet,double offset,double range){
+            this.range=range;
             this.id=id;
             this.uuid=uuid;
             this.species=species;
@@ -146,8 +148,8 @@ public final class PacketBossVisuals implements BossVisuals {
 
         private void refresh(Location at){
             var eligible=new HashSet<UUID>();
-            for(Player player:at.getWorld().getNearbyPlayers(at,RANGE)){
-                if(!receives(player,at))continue;
+            for(Player player:at.getWorld().getNearbyPlayers(at,range)){
+                if(!receives(player,at,range))continue;
                 UUID viewer=player.getUniqueId();
                 eligible.add(viewer);
                 if(viewers.add(viewer))spawn(player,at);
@@ -226,8 +228,9 @@ public final class PacketBossVisuals implements BossVisuals {
             SpigotConversionUtil.fromBukkitItemStack(item));
     }
 
-    private static boolean receives(Player viewer,Location at){
-        return viewer.getLocation().distanceSquared(at)<=RANGE*RANGE
+    private static boolean receives(Player viewer,Location at){return receives(viewer,at,RANGE);}
+    private static boolean receives(Player viewer,Location at,double range){
+        return viewer.getLocation().distanceSquared(at)<=range*range
             && viewer.isChunkSent(org.bukkit.Chunk.getChunkKey(at.getBlockX()>>4,at.getBlockZ()>>4));
     }
 
