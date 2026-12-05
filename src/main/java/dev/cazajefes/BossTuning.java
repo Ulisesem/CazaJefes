@@ -15,6 +15,8 @@ final class BossTuning {
   if(!document.get("combat").isJsonObject())return changed;
   var combat=document.getAsJsonObject("combat");
   changed|=merge(combat,"mobility",mobilityDefaults());
+  changed|=merge(combat,"auraSpacing",AuraSpacing.defaults());
+  changed|=merge(combat,"hatching",HatchSettings.defaults());
   if(combat.has("eggParticles")&&combat.get("eggParticles").isJsonObject()){
    var old=combat.getAsJsonObject("eggParticles");
    if(!old.has("shape")&&old.has("radii")){old.addProperty("radius",EggAuraSettings.read(old.deepCopy().getAsJsonObject()).radii().get(2));

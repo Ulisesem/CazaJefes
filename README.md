@@ -1,3 +1,7 @@
+# CazaJefes 1.60.0 · testRefactor
+
+[Apertura de huevos y auras compartidas](docs/CAMBIOS-1.60.0.md).
+
 # CazaJefes 1.59.0 · testRefactor
 
 [Salida de huecos, slimes en cuevas y súbditos](docs/CAMBIOS-1.59.0.md).

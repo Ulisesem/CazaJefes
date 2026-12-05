@@ -57,21 +57,21 @@ final class CombatVisuals {
   java.util.List<AuraTrail> trails=new java.util.ArrayList<>(2);
   int first=shape.isEmpty()?0:Math.floorMod((int)(angle*3),shape.size());
   for(int i=0;i<shape.size();i++){
-   var point=shape.get(i);
+   var point=AuraSpacing.outside(shape.get(i),width,height,AuraSpacing.gap(boss));
    var start=origin.clone().add(point.x(),point.y(),point.z());
    // Replace dust points with client-animated highlights inside the existing budget.
    if(!crate&&config.particle()==null&&shape.size()>=24&&(i==first||i==(first+shape.size()/2)%shape.size())){
     int stride=style==CreatureAura.WIND||style==CreatureAura.WINGS||style==CreatureAura.NIGHT_FLIGHT||style==CreatureAura.EMBER_FLIGHT?4:2;
-    var next=shape.get((i+stride)%shape.size());
+    var next=AuraSpacing.outside(shape.get((i+stride)%shape.size()),width,height,AuraSpacing.gap(boss));
     var end=origin.clone().add(next.x(),next.y(),next.z());
     trails.add(new AuraTrail(start,new Particle.Trail(end,point.accent()?secondColor:firstColor,phase==3?12:9)));
    }else{
     dots.add(new AuraDot(start,point.accent()?accent:primary));
    }
   }
-  return new Ambient(dots,trails,origin.clone().add(0,height+.3,0),crate?null:identity.particle(),config.particle());
+  return new Ambient(dots,trails,origin.clone().add(0,height+AuraSpacing.gap(boss)+.2,0),crate?null:identity.particle(),config.particle());
  }
- static double auraRadius(double width){return width*.72+Math.clamp(width*.16,.20,.75);}
+ static double auraRadius(double width){return width*.72+Math.clamp(width*.18,.65,1.2);}
  static void ambient(org.bukkit.entity.Player player,Ambient frame){
   for(var dot:frame.dots()){
    if(frame.particle()==null)PacketBridge.particle(player,Particle.DUST_COLOR_TRANSITION,dot.location(),1,0,0,0,0,dot.data());

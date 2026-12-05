@@ -258,7 +258,7 @@ public final class BossManager implements Listener {
          this.setScale(var5, var8);
          var5.setHealth(Math.min(var10, var5.getAttribute(Attribute.MAX_HEALTH).getValue()));
          AnimalBossSizing.apply(var5,var4);MiniBossSizing.apply(var5,var4);
-         if(fromEgg&&!HatchSpace.clear(var5,Math.max(hatchBounds.getWidthX(),hatchBounds.getWidthZ())*(var5.getAttribute(Attribute.SCALE)==null?1:var5.getAttribute(Attribute.SCALE).getValue())/Math.max(.01,hatchInitialScale),hatchBounds.getHeight()*(var5.getAttribute(Attribute.SCALE)==null?1:var5.getAttribute(Attribute.SCALE).getValue())/Math.max(.01,hatchInitialScale),((CazaJefesPlugin)plugin).terrain)){var5.remove();return null;}
+         if(fromEgg&&!HatchSpace.clear(var5,Math.max(hatchBounds.getWidthX(),hatchBounds.getWidthZ())*(var5.getAttribute(Attribute.SCALE)==null?1:var5.getAttribute(Attribute.SCALE).getValue())/Math.max(.01,hatchInitialScale),hatchBounds.getHeight()*(var5.getAttribute(Attribute.SCALE)==null?1:var5.getAttribute(Attribute.SCALE).getValue())/Math.max(.01,hatchInitialScale),((CazaJefesPlugin)plugin).terrain,BossTuning.section(var4,"hatching"))){var5.remove();return null;}
          fitBossBody(var5,var4);
          if(!((CazaJefesPlugin)plugin).safety.place(var5)){plugin.getLogger().warning("Sin espacio seguro para "+var4.id()+" en "+var2.getWorld().getName()+" "+var2.getBlockX()+","+var2.getBlockY()+","+var2.getBlockZ());var5.remove();return null;}
          ArenaBoundary.pin(var5,var5.getLocation());
@@ -402,7 +402,7 @@ public final class BossManager implements Listener {
             if(!((CazaJefesPlugin)plugin).guard.canAttackBoss(var3)){var3.sendMessage("Despierta el huevo en supervivencia o aventura.");return;}
             var shell=var2.location.getBlock().getState();var2.location.getBlock().setType(Material.AIR,false);
             LivingEntity awakened;try{awakened=this.spawnBoss(var2.definition.id(),var2.location.clone().add(.5,0,.5),var3.getName(),true);}catch(RuntimeException failure){shell.update(true,false);plugin.getLogger().log(java.util.logging.Level.SEVERE,"Error al despertar "+var2.definition.id(),failure);var3.sendMessage("No se pudo despertar; el huevo se ha conservado. Revisa la consola.");return;}
-            if(awakened==null){shell.update(true,false);var3.sendMessage("No se pudo abrir espacio para el boss: bedrock, región protegida u obstáculo no rompible. El huevo se conserva.");return;}
+            if(awakened==null){shell.update(true,false);var3.sendMessage("No hay espacio permitido para este boss junto al huevo. Libera espacio alrededor o colócalo en una zona de combate. El huevo se conserva y la bedrock permanece intacta.");return;}
             for(Player online:plugin.getServer().getOnlinePlayers())online.sendMessage(BossAnnouncements.awakened(var3.getName(),var2.definition));
             this.eggsByBlock.remove(this.key(var2.location));
             this.encounters.remove(var2.id);

@@ -55,7 +55,7 @@ particles:
     radius: 32
     max-bosses-per-player: 2
     max-sends-per-player-second: 160
-    max-sends-per-frame: 1024
+    # Sin límite global de espectadores; el presupuesto se aplica a cada jugador.
 
 messages:
   attack: '<gold><bold><state></bold></gold> <dark_gray>·</dark_gray> <white><attack></white>'

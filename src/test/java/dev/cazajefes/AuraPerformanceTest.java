@@ -84,7 +84,7 @@ public class AuraPerformanceTest {
   for(double width:new double[]{.35,1.4,4,12}){
    double radius=CombatVisuals.auraRadius(width);
    assertTrue(radius>width/2);
-   assertTrue(radius<width+.3);
+   assertTrue(radius<width+1.5);assertTrue(radius>=width*.72+.65);
   }
  }
  @Test public void followingFramesShareTheRefillWithoutGoingDark(){

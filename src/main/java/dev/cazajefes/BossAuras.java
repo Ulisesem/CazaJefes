@@ -12,7 +12,7 @@ final class BossAuras implements Listener {
  private record FrameKey(UUID boss,int points){}
  private static final int FOLLOW_TICKS=2;
  private static final NamespacedKey QUALITY=new NamespacedKey("cazajefes","aura_quality");
- private final Map<UUID,Active> active=new LinkedHashMap<>();private final AuraBudget budget=new AuraBudget();private final BukkitTask task;private final CazaJefesPlugin plugin;private final int period;private double angle;private long frame;private int nextPlayer;
+ private final Map<UUID,Active> active=new LinkedHashMap<>();private final AuraDelivery delivery=new AuraDelivery();private final BukkitTask task;private final CazaJefesPlugin plugin;private final int period;private double angle;private long frame;
  BossAuras(CazaJefesPlugin plugin){this.plugin=plugin;period=AuraPolicy.interval(plugin.getConfig().getInt("particles.auras.interval-ticks",10));task=plugin.getServer().getScheduler().runTaskTimer(plugin,this::tick,1,FOLLOW_TICKS);}
  void track(LivingEntity boss,BossCatalog.Definition definition){
   var style=BossParticles.aura(definition);
@@ -34,15 +34,13 @@ final class BossAuras implements Listener {
   int radius=AuraPolicy.radius(plugin.getConfig().getInt("particles.auras.radius",32));
   int limit=AuraPolicy.bosses(plugin.getConfig().getInt("particles.auras.max-bosses-per-player",2));
   int rate=Math.clamp(plugin.getConfig().getInt("particles.auras.max-sends-per-player-second",160),26,2048);
-  int remaining=Math.clamp(plugin.getConfig().getInt("particles.auras.max-sends-per-frame",1024),64,8192);
+  // No global frame budget: every viewer has an independent particle allowance.
   long now=System.nanoTime()/1000000L;
   var cache=new HashMap<FrameKey,CombatVisuals.Ambient>();
   var positions=new HashMap<Active,Location>();
   for(var entry:active.values())positions.put(entry,entry.entity().getLocation());
 
-  int start=Math.floorMod(nextPlayer,players.size()),visited=0;
-  for(;visited<players.size()&&remaining>=2;visited++){
-   var player=players.get((start+visited)%players.size());
+  for(var player:players){
    AuraQuality requested=quality(player);
    if(player.isDead()||requested==AuraQuality.OFF)continue;
    var origin=player.getLocation();
@@ -54,7 +52,7 @@ final class BossAuras implements Listener {
     return origin.distanceSquared(at);
    },limit,radius*radius);
    if(selected.isEmpty())continue;
-   int available=Math.min(remaining,budget.available(player.getUniqueId(),now,rate));
+   int available=delivery.available(player.getUniqueId(),now,rate);
    for(var entry:selected){
     double distance=origin.distanceSquared(positions.get(entry));
     int cadence=distance<=256?switch(requested){case HIGH->1;case MEDIUM->2;case LOW,OFF->3;}
@@ -64,15 +62,12 @@ final class BossAuras implements Listener {
     int points=pointsForFrame(rate,cadence,selected.size(),Math.min(detail.points,entry.style().points()),available);
     if(points==0)continue;
     int cost=points+1;
-    if(!budget.spend(player.getUniqueId(),cost,now,rate))continue;
     var key=new FrameKey(entry.entity().getUniqueId(),points);
     var geometry=cache.computeIfAbsent(key,k->CombatVisuals.ambient(entry.entity(),entry.definition(),entry.style(),angle,points));
-    CombatVisuals.ambient(player,geometry);
-    remaining-=cost;
+    if(!delivery.send(player,geometry,cost,now,rate))continue;
     available-=cost;
    }
   }
-  nextPlayer=(start+Math.max(1,visited))%players.size();
  }
  static int pointsForFrame(int rate,int cadence,int bosses,int preferred,int available){
   // Share the refill for this interval rather than exhaust the bucket on one dense frame.
@@ -84,6 +79,6 @@ final class BossAuras implements Listener {
   return casting||distanceSquared>256?AuraQuality.LOW:chosen;
  }
  void command(CommandSender sender,String[] args){if(!(sender instanceof Player player)){sender.sendMessage("Elige la calidad desde un jugador.");return;}if(args.length!=2){player.sendMessage("Auras: "+quality(player).label+". Usa /ri particulas <baja|media|alta|off>.");return;}AuraQuality value=AuraQuality.parse(args[1]);if(value==null){player.sendMessage("Calidad: baja, media, alta u off.");return;}player.getPersistentDataContainer().set(QUALITY,PersistentDataType.STRING,value.label);player.sendMessage("✦ Calidad de auras: "+value.label+". Las advertencias de ataques siguen visibles.");}
- @EventHandler public void quit(PlayerQuitEvent event){budget.remove(event.getPlayer().getUniqueId());}
- void stop(){task.cancel();active.clear();budget.clear();}
+ @EventHandler public void quit(PlayerQuitEvent event){delivery.forget(event.getPlayer().getUniqueId());}
+ void stop(){task.cancel();active.clear();delivery.clear();}
 }

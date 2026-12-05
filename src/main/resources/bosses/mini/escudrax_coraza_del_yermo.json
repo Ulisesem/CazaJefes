@@ -127,6 +127,14 @@
       "firstDelayTicks": 100,
       "lifetimeTicks": 800,
       "minimumPhase": 1
+    },
+    "auraSpacing": {
+      "bodyGap": 0.8
+    },
+    "hatching": {
+      "searchRadius": 6,
+      "maxCandidates": 128,
+      "allowClearing": true
     }
   },
   "ai": {

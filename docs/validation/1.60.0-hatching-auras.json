@@ -1,0 +1,22 @@
+{
+  "version": "1.60.0",
+  "date": "2026-12-05",
+  "tests": {
+    "ai": 59,
+    "CazaJefes": 366
+  },
+  "total": 425,
+  "build": "JDK 21 javac / JUnitCore",
+  "paperLiveTest": "No ejecutado: conexiones locales no disponibles",
+  "scenarios": [
+    "alternativa de apertura junto a bedrock sin romperla",
+    "terreno protegido conservado",
+    "cambios cancelados conservados",
+    "registro antes de romper",
+    "fallo de registro no rompe bloques",
+    "agua conservada",
+    "búsqueda acotada",
+    "auras fuera del cuerpo en todos los diseños",
+    "256 observadores simulados con presupuestos independientes"
+  ]
+}
