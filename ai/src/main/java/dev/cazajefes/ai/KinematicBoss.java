@@ -76,7 +76,8 @@ public final class KinematicBoss extends AbstractCustomBoss {
         Location origin=body().getLocation();
         boolean wet=body().isInWater()||water(origin);if(wet)hasEnteredWater=true;
         boolean swimming=profile().aquatic()&&wet,flying=environment().flying(this);
-        boolean hopping=body() instanceof org.bukkit.entity.Slime&&!swimming;
+        boolean sliding=body() instanceof org.bukkit.entity.Slime&&!swimming&&environment().caveSliding(this);
+        boolean hopping=body() instanceof org.bukkit.entity.Slime&&!swimming&&!sliding;
         grounded=!flying&&!swimming&&!clear(origin.clone().subtract(0,.06,0));
         Double surface=!flying&&!profile().aquatic()&&environment().waterWalking(this)?WaterSurface.level(origin):null;
         if(surface!=null&&Math.abs(origin.getY()-surface)<.15&&fall<=0)grounded=true;
@@ -90,6 +91,7 @@ public final class KinematicBoss extends AbstractCustomBoss {
             if(decision==CombatStyle.Tactics.Move.RETREAT){horizontal.multiply(-1);retreatRunTicks++;}
             else{retreatRunTicks=0;if(decision==CombatStyle.Tactics.Move.ORBIT)horizontal.rotateAroundY(strafe*Math.PI/2).multiply(profile().tactics().orbit());}
         }
+        if(sliding)horizontal.multiply(environment().caveSlideSpeed(this));
         double gravity=Math.max(.02,profile().gravity());
         if(swimming)fall=approach?Math.clamp(direction.getY()*.12,-.25,.25):0;
         else if(flying)fall=approach?Math.clamp(direction.getY()*.12,-.35,.35):0;
@@ -101,13 +103,35 @@ public final class KinematicBoss extends AbstractCustomBoss {
             boolean high=canPursue&&JumpPhysics.elevated(origin.getY(),target.getY())&&distance<=8;
             boolean jump=grounded&&jumpWait==0&&environment().jumpHeight(this)>0&&(obstacle||high);
             if(hopping)jump=grounded&&hopWait==0&&state()!=BossState.STUNNED;
-            if(jump&&clear(origin.clone().add(0,.12,0))){fall=JumpPhysics.launch(hopping?environment().hopHeight(this):environment().jumpHeight(this),gravity);grounded=false;jumpWait=environment().jumpCooldown(this);environment().jumped(this,hopping);}
+            double height=hopping?environment().hopHeight(this):environment().jumpHeight(this);
+            // An escape is still a ballistic jump: never fly toward a flying/unreachable target.
+            if(canPursue&&approach&&obstacle&&distance<=8&&target.getY()-origin.getY()>.5
+                &&target.getY()-origin.getY()<=environment().escapeJumpHeight(this)-.25){
+                height=Math.max(height,Math.min(environment().escapeJumpHeight(this),target.getY()-origin.getY()+.65));
+                if(grounded&&jumpWait==0)jump=true;
+            }
+            if(jump&&clear(origin.clone().add(0,.12,0))){
+                // Check the swept headroom, not only the destination, so low ceilings remain solid.
+                double available=0;for(double y=.2;y<=height+.2;y+=.2){if(!clear(origin.clone().add(0,y,0)))break;available=Math.min(y,height);}
+                if(available>=.4){fall=JumpPhysics.launch(available,gravity);grounded=false;jumpWait=environment().jumpCooldown(this);environment().jumped(this,hopping);}
+            }
             if(hopping){if(grounded)horizontal.zero();else horizontal.multiply(1.25);}
             if(surface!=null&&fall<=0&&origin.getY()<=surface+.2){fall=WaterSurface.rise(origin.getY(),surface);grounded=Math.abs(surface-origin.getY())<.15;}
         }
         Location next=origin.clone();
         int verticalSteps=Math.max(1,(int)Math.ceil(Math.abs(fall)/.2));double step=fall/verticalSteps;
-        for(int i=0;i<verticalSteps;i++){Location moved=next.clone().add(0,step,0);if(clear(moved))next=moved;else{if(fall<0){if(!grounded)environment().landed(this,hopping);grounded=true;if(hopping)hopWait=environment().hopPause(this);}fall=0;break;}}
+        for(int i=0;i<verticalSteps;i++){
+            Location moved=next.clone().add(0,step,0);
+            if(clear(moved))next=moved;
+            else{
+                // Settle at the collision surface; a rejected whole step leaves a visible hover gap.
+                double low=0,high=1;
+                for(int search=0;search<8;search++){double fraction=(low+high)*.5;if(clear(next.clone().add(0,step*fraction,0)))low=fraction;else high=fraction;}
+                next.add(0,step*low,0);
+                if(fall<0){if(!grounded)environment().landed(this,hopping);grounded=true;if(hopping)hopWait=environment().hopPause(this);}
+                fall=0;break;
+            }
+        }
         if(horizontal.lengthSquared()>.0001){
             int steps=Math.max(1,(int)Math.ceil(horizontal.length()/.25));Vector delta=horizontal.clone().multiply(1.0/steps);
             for(int i=0;i<steps;i++){

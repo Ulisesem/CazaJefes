@@ -6,6 +6,9 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
 public interface BossEnvironment {
+    default double escapeJumpHeight(CustomBoss boss){return 6;}
+    default boolean caveSliding(CustomBoss boss){return false;}
+    default double caveSlideSpeed(CustomBoss boss){return 1.35;}
     default double jumpHeight(CustomBoss boss){return 1.45;}
     default int jumpCooldown(CustomBoss boss){return 12;}
     default double hopHeight(CustomBoss boss){return 1.05;}

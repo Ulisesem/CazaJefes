@@ -1111,6 +1111,7 @@ public final class BossManager implements Listener {
       private long lastHorde;
       private void hordeWarning(){long now=System.currentTimeMillis();if(now-lastHorde<2000)return;lastHorde=now;for(Player player:boss.getWorld().getPlayers())if(CombatGuard.eligible(player)&&player.getLocation().distanceSquared(boss.getLocation())<=1024)BossWarnings.send(player,Component.text("⚠ "+((CazaJefesPlugin)plugin).languages.text(player,"attack.horde","CUIDADO · 6 súbditos de {boss}").replace("{boss}",((CazaJefesPlugin)plugin).languages.boss(player,definition,"name")),net.kyori.adventure.text.format.NamedTextColor.GOLD).decorate(TextDecoration.BOLD));}
       private void summonMinions(Player player){
+         if(AquaticCombat.aquatic(definition.entityType())||definition.entityType()==EntityType.SLIME||definition.entityType()==EntityType.MAGMA_CUBE){horde(player,new EntityType[]{definition.entityType()},"generic");return;}
          if(SpellVisuals.mage(definition.entityType())){horde(player,new EntityType[]{EntityType.EVOKER},"healer");return;}
          if(AnimalMinions.animal(definition.entityType())){horde(player,new EntityType[]{definition.entityType()},"animal_guard");return;}
          if(definition.entityType()==EntityType.SPIDER||definition.entityType()==EntityType.CAVE_SPIDER){horde(player,new EntityType[]{EntityType.CAVE_SPIDER},"spider_guard");return;}
@@ -1131,7 +1132,8 @@ public final class BossManager implements Listener {
 
       private void showHorde(Player target,EntityType[] types,String flavor,List<CombatScripts.Role> roles){
          CazaJefesPlugin owner=(CazaJefesPlugin)plugin;String parent=boss.getPersistentDataContainer().get(new NamespacedKey(plugin,"encounter_id"),PersistentDataType.STRING);
-         int count=SupportHordeSettings.matches(boss,definition)?SupportHordeSettings.of(definition).count():HordeRules.SIZE;
+         var settings=SupportHordeSettings.of(definition);if(!settings.enabled())return;
+         int count=settings.count();
          if(!SupportHordeSettings.room(owner.safety.minionCount(parent),owner.safety.minionCount(null),count))return;
          var pendingHordes = owner.pendingHordes;
          if (pendingHordes.size() >= 32 || !pendingHordes.add(boss.getUniqueId())) return;
@@ -1188,7 +1190,7 @@ public final class BossManager implements Listener {
                }+" · "+definition.name(),definition.tier().color));
             }else if(flavor.equals("healer"))owner.mages.healer(unit,boss);
             CinematicFX.portal(unit.getLocation(), BossStyle.of(unit.getType()), 3);
-         }boss.getWorld().playSound(boss.getLocation(),Sound.ENTITY_ENDERMAN_TELEPORT,.75f,.7f);plugin.getServer().getScheduler().runTaskLater(plugin,()->{for(var unit:batch)if(unit.isValid())unit.remove();},SupportHordeSettings.matches(boss,definition)?SupportHordeSettings.of(definition).lifetimeTicks():800L);
+         }boss.getWorld().playSound(boss.getLocation(),Sound.ENTITY_ENDERMAN_TELEPORT,.75f,.7f);plugin.getServer().getScheduler().runTaskLater(plugin,()->{for(var unit:batch)if(unit.isValid())unit.remove();},SupportHordeSettings.of(definition).lifetimeTicks());
       }
 
       private void strengthenMinion(Entity var1, String var2) {

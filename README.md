@@ -1,3 +1,7 @@
+# CazaJefes 1.59.0 · testRefactor
+
+[Salida de huecos, slimes en cuevas y súbditos](docs/CAMBIOS-1.59.0.md).
+
 # CazaJefes 1.58.0 · testRefactor
 
 [Saltos, impactos y muerte compartida](docs/CAMBIOS-1.58.0.md).

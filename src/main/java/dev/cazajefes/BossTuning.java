@@ -6,7 +6,7 @@ final class BossTuning {
  static double number(JsonObject json,String key,double fallback,double min,double max){try{double value=json.has(key)?json.get(key).getAsDouble():fallback;return Double.isFinite(value)?Math.clamp(value,min,max):fallback;}catch(RuntimeException ex){return fallback;}}
  static boolean flag(JsonObject json,String key,boolean fallback){try{return json.has(key)?json.get(key).getAsBoolean():fallback;}catch(RuntimeException ex){return fallback;}}
  static org.bukkit.Color color(JsonObject json,String key,org.bukkit.Color fallback){try{return org.bukkit.Color.fromRGB(Integer.parseInt(json.get(key).getAsString().replace("#",""),16));}catch(RuntimeException invalid){return fallback;}}
- static JsonObject mobilityDefaults(){var j=new JsonObject();j.addProperty("pursueFlyingPlayers",false);j.addProperty("climbSpeed",.35);j.addProperty("climbRange",6);j.addProperty("waterWalking",true);j.addProperty("jumpHeight",1.45);j.addProperty("jumpCooldownTicks",12);j.addProperty("slimeHopHeight",1.05);j.addProperty("slimeHopPauseTicks",6);return j;}
+ static JsonObject mobilityDefaults(){var j=new JsonObject();j.addProperty("pursueFlyingPlayers",false);j.addProperty("climbSpeed",.35);j.addProperty("climbRange",6);j.addProperty("waterWalking",true);j.addProperty("jumpHeight",1.45);j.addProperty("jumpCooldownTicks",12);j.addProperty("slimeHopHeight",1.05);j.addProperty("slimeHopPauseTicks",6);j.addProperty("escapeJumpHeight",6);j.addProperty("slimeSlideInCaves",true);j.addProperty("slimeCaveSpeedMultiplier",1.35);j.addProperty("caveRoofScan",12);return j;}
  static JsonObject eggDefaults(){return EggAuraSettings.defaults();}
  /** Add only missing options; keep every administrator override and attack definition. */
  static boolean complete(JsonObject document){
@@ -30,6 +30,7 @@ final class BossTuning {
   changed|=merge(combat,"excavation",BreachSettings.defaults());
   changed|=merge(combat,"axeThrow",AxeThrowSettings.defaults());
   changed|=merge(combat,"crossbowSupport",SupportHordeSettings.defaults());
+  changed|=merge(combat,"minionSupport",SupportHordeSettings.defaults());
   BossCatalog.Tier tier=BossCatalog.Tier.COMMON;boolean mini=true;org.bukkit.entity.EntityType entity=org.bukkit.entity.EntityType.ZOMBIE;
   try{if(document.has("tier"))tier=BossCatalog.Tier.valueOf(document.get("tier").getAsString());
       if(document.has("mini"))mini=document.get("mini").getAsBoolean();

@@ -30,6 +30,8 @@ final class CustomEncounter implements BossEnvironment {
     private final BossDisplacement displacement;
     private final CavePassages caves;
     private final BossVisuals visuals=new PacketBossVisuals();
+    private final Map<UUID,CaveSample> caveSamples=new HashMap<>();
+    private record CaveSample(long tick,boolean covered){}
     private final Map<String,BossProfile> profiles=new HashMap<>();
     private final Map<UUID,BossStages> stages=new HashMap<>();
 
@@ -75,6 +77,7 @@ final class CustomEncounter implements BossEnvironment {
 
     void remove(UUID uuid){
         loop.remove(uuid);
+        caveSamples.remove(uuid);
         stages.remove(uuid);
         displacement.remove(uuid);
         caves.release(uuid);
@@ -105,8 +108,19 @@ final class CustomEncounter implements BossEnvironment {
         return true;
     }
 
-    void stop(){loop.stop();stages.clear();displacement.clear();caves.stop();}
+    void stop(){caveSamples.clear();loop.stop();stages.clear();displacement.clear();caves.stop();}
 
+    @Override public double escapeJumpHeight(CustomBoss boss){var d=definition(boss);return d==null?6:BossTuning.number(BossTuning.section(d,"mobility"),"escapeJumpHeight",6,0,6);}
+    @Override public double caveSlideSpeed(CustomBoss boss){var d=definition(boss);return d==null?1.35:BossTuning.number(BossTuning.section(d,"mobility"),"slimeCaveSpeedMultiplier",1.35,1,2);}
+    @Override public boolean caveSliding(CustomBoss boss){
+        if(!(boss.body() instanceof org.bukkit.entity.Slime))return false;
+        var d=definition(boss);var config=d==null?new com.google.gson.JsonObject():BossTuning.section(d,"mobility");
+        if(!BossTuning.flag(config,"slimeSlideInCaves",true))return false;
+        long tick=org.bukkit.Bukkit.getCurrentTick();var id=boss.body().getUniqueId();var cached=caveSamples.get(id);
+        if(cached!=null&&tick-cached.tick()<10)return cached.covered();
+        boolean covered=RoofCover.covered(boss.body().getLocation().add(0,boss.body().getHeight(),0),(int)BossTuning.number(config,"caveRoofScan",12,3,24));
+        caveSamples.put(id,new CaveSample(tick,covered));return covered;
+    }
     @Override public double jumpHeight(CustomBoss boss){var d=definition(boss);return d==null?1.45:BossTuning.number(BossTuning.section(d,"mobility"),"jumpHeight",1.45,0,3);}
     @Override public int jumpCooldown(CustomBoss boss){var d=definition(boss);return d==null?12:(int)BossTuning.number(BossTuning.section(d,"mobility"),"jumpCooldownTicks",12,4,60);}
     @Override public double hopHeight(CustomBoss boss){var d=definition(boss);return d==null?1.05:BossTuning.number(BossTuning.section(d,"mobility"),"slimeHopHeight",1.05,.3,2);}

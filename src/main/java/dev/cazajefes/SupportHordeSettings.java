@@ -7,11 +7,11 @@ import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 
-/** A crossbow squad combines covering fire and melee guards instead of tier-random creatures. */
+/** Shared horde scheduling settings; crossbows retain their existing squad overrides. */
 record SupportHordeSettings(boolean enabled, int count, int cooldownTicks, int firstDelayTicks,
                             int lifetimeTicks, int minimumPhase) {
     static SupportHordeSettings of(BossCatalog.Definition boss) {
-        return read(boss.custom()==null?new JsonObject():BossTuning.section(boss,"crossbowSupport"));
+        return read(boss.custom()==null?new JsonObject():BossTuning.section(boss,boss.entityType()==EntityType.PILLAGER?"crossbowSupport":"minionSupport"));
     }
 
     static SupportHordeSettings read(JsonObject json) {

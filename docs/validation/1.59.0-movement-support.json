@@ -1,0 +1,21 @@
+{
+  "version": "1.59.0",
+  "date": "2026-12-05",
+  "tests": {
+    "ai": 59,
+    "CazaJefes": 355
+  },
+  "total": 414,
+  "build": "JDK 21 javac / JUnitCore",
+  "paperLiveTest": "No ejecutado: conexiones locales no disponibles",
+  "scenarios": [
+    "salida de hueco de cuatro bloques",
+    "salto limitado por techo",
+    "sin salto alto hacia jugadores con vuelo",
+    "slime se desliza bajo techo y salta al salir",
+    "magma cube se desliza en cuevas",
+    "techo sin hojas ni carga de chunks",
+    "168 bosses con invocación habilitada",
+    "conserva ajustes del administrador"
+  ]
+}

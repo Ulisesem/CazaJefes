@@ -28,7 +28,11 @@
       "jumpHeight": 1.45,
       "jumpCooldownTicks": 12,
       "slimeHopHeight": 1.05,
-      "slimeHopPauseTicks": 6
+      "slimeHopPauseTicks": 6,
+      "escapeJumpHeight": 6,
+      "slimeSlideInCaves": true,
+      "slimeCaveSpeedMultiplier": 1.35,
+      "caveRoofScan": 12
     },
     "eggParticles": {
       "radius": 3,
@@ -115,6 +119,14 @@
     },
     "deathVisuals": {
       "audienceRadius": 64
+    },
+    "minionSupport": {
+      "enabled": true,
+      "count": 6,
+      "cooldownTicks": 500,
+      "firstDelayTicks": 100,
+      "lifetimeTicks": 800,
+      "minimumPhase": 1
     }
   },
   "ai": {
