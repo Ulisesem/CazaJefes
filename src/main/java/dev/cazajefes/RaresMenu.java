@@ -45,7 +45,7 @@ final class RaresMenu implements CommandExecutor, Listener {
   Inventory inventory;
   final MenuActionGate gate=new MenuActionGate();
   final Category category;final int page;final ShapedRecipe detail;
-  BossCatalog.Tier rank;RareCompatibility.Group group;boolean ranks,groups,help;
+  Runnable returnTo;BossCatalog.Tier rank;RareCompatibility.Group group;boolean ranks,groups,help;
   final Map<Integer,Category> categories=new HashMap<>();
   final Map<Integer,RareCompatibility.Group> groupSlots=new HashMap<>();
   final Map<Integer,BossCatalog.Tier> rankSlots=new HashMap<>();
@@ -57,6 +57,7 @@ final class RaresMenu implements CommandExecutor, Listener {
   if(sender instanceof Player player)open(player,null,0,null);else sender.sendMessage("Este menú requiere un jugador.");
   return true;
  }
+ boolean showRecipe(Player player,String id,Runnable back){var found=recipes().stream().filter(recipe->id.equals(CounterCatalog.recipeRare(recipe.getKey().getKey()))).findFirst();if(found.isEmpty())return false;var recipe=found.get();open(player,Category.category(recipe.getKey().getKey()),0,recipe,null,null);if(player.getOpenInventory().getTopInventory().getHolder() instanceof Menu menu)menu.returnTo=back;return true;}
  private List<ShapedRecipe> recipes() {
   List<ShapedRecipe> out=new ArrayList<>();
   Bukkit.recipeIterator().forEachRemaining(recipe->{
@@ -145,6 +146,8 @@ final class RaresMenu implements CommandExecutor, Listener {
   Inventory inventory=menu.inventory;
   inventory.setItem(4,PremiumStyle.tile(Material.ENCHANTING_TABLE,settings.layout().title(),NamedTextColor.AQUA,true,
       "Elige qué quieres crear.","Consulta los ingredientes y fabrica desde aquí."));
+  inventory.setItem(48,PremiumStyle.tile(Material.SPYGLASS,"Guía de counters",NamedTextColor.AQUA,true,"Descubre respuestas para tu equipo y abre sus recetas."));
+  inventory.setItem(50,PremiumStyle.tile(Material.TARGET,"Sala de pruebas",NamedTextColor.AQUA,true,"Mide daño real, activaciones y recargas."));
   menu.categories.putAll(RecipePresentation.homeCategories(settings.layout().homeSlots()));
   for(var entry:menu.categories.entrySet()) {
    Category category=entry.getValue();long count=list.stream().filter(recipe->category.matches(recipe.getKey().getKey())).count();
@@ -175,6 +178,7 @@ final class RaresMenu implements CommandExecutor, Listener {
   if(menu.page+1<pages)inventory.setItem(53,PremiumStyle.tile(Material.ARROW,"Página siguiente",NamedTextColor.AQUA,false));
   if(menu.category==Category.ESSENCES||menu.category==Category.SPELLS)
    inventory.setItem(48,PremiumStyle.tile(Material.BOOK,"Cómo usar las esencias",NamedTextColor.AQUA,false,"Consulta una guía breve."));
+  if(menu.category==Category.ESSENCES||menu.category==Category.SPELLS)inventory.setItem(50,PremiumStyle.tile(Material.SPYGLASS,"Guía de counters",NamedTextColor.AQUA,false,"Consulta respuestas para tu equipo."));
   back(inventory,menu.group!=null?"Volver al equipo":menu.rank!=null?"Volver a categorías":"Volver a la forja");
  }
  private void detail(Menu menu) {
@@ -190,6 +194,7 @@ final class RaresMenu implements CommandExecutor, Listener {
   inventory.setItem(40,PremiumStyle.tile(Material.ANVIL,"Fabricar",NamedTextColor.GREEN,true,
       "Consume los ingredientes al confirmar.","Necesitas espacio para recibir el resultado.",
       menu.category==Category.PVP?"La pieza base también se consume.":"Clic para fabricar una receta."));
+  String rare=CounterCatalog.recipeRare(recipe.getKey().getKey());if(rare!=null)inventory.setItem(34,PremiumStyle.tile(Material.SPYGLASS,"Uso y contrajuego",NamedTextColor.AQUA,true,"Compatible: "+RareCompatibility.label(rare),"Clic para ver counters y recetas relacionadas."));
   String key=recipe.getKey().getKey();
   String linked=menu.category==Category.PVP?key.replace("pvp_gear_","pvp_material_"):key.replace("pvp_material_","pvp_gear_");
   if((menu.category==Category.PVP||menu.category==Category.MATERIALS&&key.startsWith("pvp_material_"))
@@ -206,6 +211,11 @@ final class RaresMenu implements CommandExecutor, Listener {
   MenuActions.dispatch(plugin,player,menu,menu.gate,()->activate(player,menu,slot));
  }
  private void activate(Player player,Menu menu,int slot) {
+  if(menu.category==null&&slot==48){plugin.counterGuide.open(player,null,0,()->open(player,null,0,null));return;}
+  if(menu.category==null&&slot==50){plugin.combatLab.open(player);return;}
+  if(slot==RecipePresentation.LIST_BACK&&menu.returnTo!=null){menu.returnTo.run();return;}
+  if(slot==34&&menu.detail!=null){String id=CounterCatalog.recipeRare(menu.detail.getKey().getKey());if(id!=null)plugin.counterGuide.open(player,id,0,()->open(player,menu.category,menu.page,menu.detail,menu.rank,menu.group));return;}
+  if(slot==50&&(menu.category==Category.ESSENCES||menu.category==Category.SPELLS)){plugin.counterGuide.open(player,null,0,()->open(player,menu.category,menu.page,null,menu.rank,menu.group));return;}
   if(menu.category==null){if(menu.categories.containsKey(slot))select(player,menu.categories.get(slot));return;}
   if(slot==RecipePresentation.LIST_BACK) {
    switch(RecipePresentation.parent(menu.detail!=null,menu.groups,menu.ranks,menu.rank,menu.group)) {

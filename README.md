@@ -1,3 +1,7 @@
+# CazaJefes 1.56.0 · testRefactor
+
+[Entrenamiento, contrajuego y oportunidades de combate](docs/CAMBIOS-1.56.0.md).
+
 # CazaJefes 1.55.0 · testRefactor
 
 [Rares contra bosses y counters de combate](docs/CAMBIOS-1.55.0.md).

@@ -63,6 +63,10 @@ public final class CazaJefesCommand implements CommandExecutor, TabCompleter, Li
                break;
             case "diagnostico":
                ((CazaJefesPlugin)plugin).damageDiagnostics.inspect(var1);break;
+            case "pruebas":
+               ((CazaJefesPlugin)plugin).combatLab.command(var1,var4);break;
+            case "counters":
+               if(var1 instanceof Player player)((CazaJefesPlugin)plugin).counterGuide.open(player,null,0,()->org.bukkit.Bukkit.dispatchCommand(player,"rares"));break;
             case "rares-debug":
                ((CazaJefesPlugin)plugin).rareDiagnostics.inspect(var1);break;
             case "spawnpoint":
@@ -165,10 +169,11 @@ public final class CazaJefesCommand implements CommandExecutor, TabCompleter, Li
    }
 
    public List<String> onTabComplete(CommandSender sender,Command command,String label,String[] args){
+      if(args.length==2&&args[0].equalsIgnoreCase("pruebas"))return List.of("ver","crear","retirar","reiniciar").stream().filter(v->v.startsWith(args[1].toLowerCase(java.util.Locale.ROOT))).toList();
       if(args.length>=2&&args[0].equalsIgnoreCase("materiales"))return new MaterialsCommand(items).onTabComplete(sender,command,"ri materiales",java.util.Arrays.copyOfRange(args,1,args.length));
       if(args.length==0)return List.of();if(AdminArguments.root(args[0]).equals("equipo")&&args.length>=2)return new EquipmentCommand(items).onTabComplete(sender,command,"ri equipo",java.util.Arrays.copyOfRange(args,1,args.length));List<String> out=new ArrayList<>();String root=AdminArguments.root(args[0]);
       if(args.length==1){
-         out.add("provocar");out.addAll(List.of("help","estadisticas","ranking","particulas","bestiario","bosses","recetas","canjear","catalogo","compass","rares","enchants"));
+         out.addAll(List.of("pruebas","counters"));out.add("provocar");out.addAll(List.of("help","estadisticas","ranking","particulas","bestiario","bosses","recetas","canjear","catalogo","compass","rares","enchants"));
          for(String action:List.of("spawnpoint","egg","boss","reload"))if(isAdmin(sender,"rareitemhunter.admin."+action))out.add(action);
          if(isAdmin(sender,"rareitemhunter.admin.egg"))out.add("eggs");if(isAdmin(sender,"rareitemhunter.admin.essence"))out.addAll(List.of("get","give","rare","book","essence","fragment","tribute","armor","weapon","equipo","materiales"));if(isAdmin(sender,"rareitemhunter.admin.diagnostico"))out.addAll(List.of("diagnostico","rares-debug"));
       }else if(root.equals("particulas")){if(args.length==2)out.addAll(List.of("baja","media","alta","off"));}
@@ -1136,7 +1141,7 @@ public final class CazaJefesCommand implements CommandExecutor, TabCompleter, Li
          ArenaBoundary.load((CazaJefesPlugin)this.plugin);
          CombatScripts.load((CazaJefesPlugin)this.plugin);
          ((CazaJefesPlugin)this.plugin).recipeSettings.reload();
-         RareBalance.load(this.plugin);
+         RareBalance.load(this.plugin);if(((CazaJefesPlugin)plugin).combatLab!=null)((CazaJefesPlugin)plugin).combatLab.reload();
          this.items.reloadRares();
          var1.sendMessage(Component.text("Configuración recargada.", NamedTextColor.GREEN));
       }
@@ -1338,6 +1343,8 @@ public final class CazaJefesCommand implements CommandExecutor, TabCompleter, Li
    }
 
    private void help(CommandSender var1) {
+      var1.sendMessage("/ri pruebas · Mide daño, activaciones y recargas; /ri pruebas crear requiere administrador.");
+      var1.sendMessage("/ri counters · Consulta contrajuego, compatibilidad y recetas relacionadas.");
       var1.sendMessage("/ri particulas <baja|media|alta|off> · Calidad de auras");
       var1.sendMessage(
          ((TextComponent)Component.text("━━━━━━━━━━ ", NamedTextColor.DARK_PURPLE)

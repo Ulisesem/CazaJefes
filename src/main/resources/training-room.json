@@ -1,0 +1,8 @@
+{
+  "health": 1024,
+  "windowSeconds": 30,
+  "timeoutSeconds": 600,
+  "maximumDummies": 16,
+  "simulatedHitDamage": 2,
+  "enabled": true
+}

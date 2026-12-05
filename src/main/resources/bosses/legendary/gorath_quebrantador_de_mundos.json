@@ -61,6 +61,24 @@
       "item": "hacha_sismica",
       "chance": 0.04,
       "level": 1
+    },
+    "opportunities": {
+      "enabled": true,
+      "windowTicks": 60,
+      "cooldownTicks": 160,
+      "interruptHits": 3,
+      "coverTicks": 10,
+      "stunTicks": 15,
+      "bonusDamage": 0.2,
+      "dodgeRadius": 3.5
+    },
+    "telegraph": {
+      "enabled": true,
+      "chargeColor": "AUTO",
+      "linePoints": 12,
+      "groundPoints": 18,
+      "particleSize": 0.6,
+      "radiusScale": 1
     }
   },
   "ai": {

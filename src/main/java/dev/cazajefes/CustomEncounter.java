@@ -86,6 +86,9 @@ final class CustomEncounter implements BossEnvironment {
 
     dev.cazajefes.ai.CustomBoss active(UUID id){return loop.get(id);}
 
+    void interrupt(LivingEntity body,int ticks){var boss=loop.get(body.getUniqueId());if(boss!=null)boss.stun(ticks);}
+    boolean special(LivingEntity body,String id){var boss=loop.get(body.getUniqueId());return boss!=null&&boss.profile().attacks().stream().anyMatch(attack->attack.id().equals(id)&&attack.special());}
+    double attackRadius(LivingEntity body,String id,double fallback){var boss=loop.get(body.getUniqueId());return boss==null?fallback:boss.profile().attacks().stream().filter(attack->attack.id().equals(id)).mapToDouble(dev.cazajefes.ai.BossAttack::radius).findFirst().orElse(fallback);}
     boolean pursuing(LivingEntity entity){var boss=loop.get(entity.getUniqueId());return boss!=null&&boss.state()==dev.cazajefes.ai.BossState.MOVING;}
 
     boolean attacking(LivingEntity entity){

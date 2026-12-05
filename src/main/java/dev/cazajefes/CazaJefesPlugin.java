@@ -27,7 +27,7 @@ public final class CazaJefesPlugin extends JavaPlugin {
    BossRebirth rebirth;
    BossDeathVisuals deathVisuals;
    DamageDiagnostics damageDiagnostics;
-   BossParticipation participation;BossStatistics statistics;EncounterSafety safety;DuelRelics duel;RareBossEffects rareBossEffects;RareCombat rareCombat;RangedRares rangedRares;JailRares jailRares;BossSpecies species;SkeletonCombat archers;MageCombat mages;RareDiagnostics rareDiagnostics;BossBoons bossBoons;SpecialDamage specialDamage;
+   BossParticipation participation;BossStatistics statistics;EncounterSafety safety;DuelRelics duel;CombatLab combatLab;CounterGuide counterGuide;BossOpportunities opportunities;RareBossEffects rareBossEffects;RareCombat rareCombat;RangedRares rangedRares;JailRares jailRares;BossSpecies species;SkeletonCombat archers;MageCombat mages;RareDiagnostics rareDiagnostics;BossBoons bossBoons;SpecialDamage specialDamage;
    public BossStatistics statistics(){return statistics;}
    private NamespacedKey itemKey;
    private BossManager bossManager;
@@ -107,6 +107,9 @@ public final class CazaJefesPlugin extends JavaPlugin {
       this.getServer().getPluginManager().registerEvents(new CurrencyMigration(this,relicItems),this);
       this.trophies=new TrophyMenu(this,relicItems);
       this.getServer().getPluginManager().registerEvents(trophies,this);
+      counterGuide=new CounterGuide(this,relicItems);getServer().getPluginManager().registerEvents(counterGuide,this);
+      combatLab=new CombatLab(this);getServer().getPluginManager().registerEvents(combatLab,this);
+      opportunities=new BossOpportunities(this);getServer().getPluginManager().registerEvents(opportunities,this);
       RaresMenu raresMenu = new RaresMenu(this, this.relicItems);
       this.getCommand("rares").setExecutor(raresMenu);
       this.getServer().getPluginManager().registerEvents(raresMenu, this);
@@ -121,7 +124,7 @@ public final class CazaJefesPlugin extends JavaPlugin {
    public void onDisable() {
       if(terrain!=null)terrain.stop();
       if(customEncounter!=null)customEncounter.stop();
-      if(rareBossEffects!=null)rareBossEffects.stop();if(jailRares!=null)jailRares.stop();if(rangedRares!=null)rangedRares.stop();if(rareCombat!=null)rareCombat.stop();BossEffects.clear();BossWarnings.clear();SpecialDamage.clear();if(relicItems!=null)relicItems.stopArmorRares();if(mages!=null)mages.stop();if(archers!=null)archers.stop();if(species!=null)species.stop();if(duel!=null)duel.stop();if(safety!=null)safety.stop();if(statistics!=null)statistics.stop();if(pillagers!=null)pillagers.stop();
+      if(combatLab!=null)combatLab.stop();if(opportunities!=null)opportunities.stop();if(rareBossEffects!=null)rareBossEffects.stop();if(jailRares!=null)jailRares.stop();if(rangedRares!=null)rangedRares.stop();if(rareCombat!=null)rareCombat.stop();BossEffects.clear();BossWarnings.clear();SpecialDamage.clear();if(relicItems!=null)relicItems.stopArmorRares();if(mages!=null)mages.stop();if(archers!=null)archers.stop();if(species!=null)species.stop();if(duel!=null)duel.stop();if(safety!=null)safety.stop();if(statistics!=null)statistics.stop();if(pillagers!=null)pillagers.stop();
       if(burstLaunch!=null)burstLaunch.stop();
       if(animalMinions!=null)animalMinions.stop();
       if(spawnpoints!=null)spawnpoints.stop();

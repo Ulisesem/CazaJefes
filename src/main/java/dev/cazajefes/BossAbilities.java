@@ -484,10 +484,11 @@ final class BossAbilities implements Listener {
   }
   void combo(){if(!valid())return;var plan=MobCombos.plan(boss.getType());SpellVisuals.release(boss,definition,marks);CombatVisuals.signatureRing(center,definition,profile.radius()*.55,24);center.getWorld().playSound(center,Sound.ENTITY_PLAYER_ATTACK_CRIT,.8f,.7f);for(Player player:players()){if(player.getLocation().distanceSquared(center)>profile.radius()*profile.radius()||Math.abs(player.getY()-center.getY())>4||!boss.hasLineOfSight(player))continue;double dx=player.getX()-center.getX(),dz=player.getZ()-center.getZ();if(!BossAbilityCatalog.hits(BossAbilityCatalog.Pattern.CROSS,dx,dz,0,1,profile.radius(),angle+Math.PI/4))continue;var attack=boss.getAttribute(org.bukkit.attribute.Attribute.ATTACK_DAMAGE);double base=attack==null?definition.tier().damage:attack.getValue();if(AbilityDamage.hit(player,boss,MobCombos.damage(base,BossStages.phase(boss)))){BossEffects.applyFrom(boss,player,BossEffects.effect(PotionEffectType.getByName(plan.effect()),60,0));if(plan.flame())player.setFireTicks(Math.max(player.getFireTicks(),40));if(boss.getType()==EntityType.SPIDER||boss.getType()==EntityType.CAVE_SPIDER)BossEffects.applyFrom(boss,player,BossEffects.effect(PotionEffectType.SLOWNESS,40,1));}}}
   void interrupted(List<Player> audience) {
+   boolean opportunity=plugin.opportunities!=null&&plugin.opportunities.open(boss,"PUNTO DÉBIL ROTO");
    finish(true);
    recovery.put(boss.getUniqueId(),System.currentTimeMillis()+4000);
    for (Player player : audience) {
-    BossWarnings.send(player,Component.text("ATAQUE INTERRUMPIDO · ¡CONTRAATACA!",NamedTextColor.GREEN));
+    if(!opportunity)BossWarnings.send(player,Component.text("ATAQUE INTERRUMPIDO · ¡CONTRAATACA!",NamedTextColor.GREEN));
     player.playSound(boss.getLocation(),Sound.BLOCK_AMETHYST_BLOCK_BREAK,.8f,1.15f);
    }
   }

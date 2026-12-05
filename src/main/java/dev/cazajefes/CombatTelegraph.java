@@ -11,6 +11,9 @@ final class CombatTelegraph {
 
     /** Draw a particle line from boss to target, warning nearby players of an incoming attack. */
     static void charge(LivingEntity boss, Player target, BossAttack attack) {
+        var id=boss.getPersistentDataContainer().get(new NamespacedKey("cazajefes","boss_type"),org.bukkit.persistence.PersistentDataType.STRING);
+        var definition=BossCatalog.get(id);var settings=TelegraphSettings.read(definition==null?new com.google.gson.JsonObject():BossTuning.section(definition,"telegraph"),boss.getType());
+        if(!settings.enabled())return;
         var from = boss.getEyeLocation();
         var end = target.getLocation().add(0, .12, 0);
         var delta = end.toVector().subtract(from.toVector());
@@ -21,16 +24,16 @@ final class CombatTelegraph {
         if (obstruction != null) return;
         var viewers = from.getWorld().getNearbyPlayers(from, 32).stream()
             .filter(viewer -> ArenaBoundary.allows(boss, viewer.getLocation())).toList();
-        var dust = new Particle.DustTransition(Color.fromRGB(255, 166, 64), Color.RED, .7f);
-        for (int i = 1; i <= 12; i++) {
-            var at = from.clone().add(delta.clone().multiply(i / 12.0));
+        var dust = new Particle.DustTransition(settings.color(), Color.RED, settings.size());
+        for (int i = 1; i <= settings.linePoints(); i++) {
+            var at = from.clone().add(delta.clone().multiply(i / (double)settings.linePoints()));
             if (!at.isChunkLoaded()) continue;
             for (var viewer : viewers) CosmeticFX.warning(viewer, at, null, dust);
         }
         if (attack.special() && ArenaBoundary.allows(boss, end)) {
-            for (int i = 0; i < 16; i++) {
-                double angle = i * Math.PI / 8;
-                var at = end.clone().add(Math.cos(angle) * 1.1, 0, Math.sin(angle) * 1.1);
+            for (int i = 0; i < settings.groundPoints(); i++) {
+                double[] point=TelegraphSettings.point(OpportunityRules.family(boss.getType()),i,settings.groundPoints(),Math.clamp(boss.getWidth()*.75,1.1,3)*settings.radiusScale());
+                var at = end.clone().add(point[0], 0, point[1]);
                 if (!at.isChunkLoaded()) continue;
                 var floor = at.getWorld().rayTraceBlocks(at.clone().add(0, 1, 0), new org.bukkit.util.Vector(0, -1, 0),
                     3, FluidCollisionMode.NEVER, true);

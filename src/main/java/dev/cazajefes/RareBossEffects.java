@@ -17,12 +17,13 @@ final class RareBossEffects {
  private static boolean applying;
  private static DamageContext damageContext;
  RareBossEffects(CazaJefesPlugin plugin){this.plugin=plugin;ticker=Bukkit.getScheduler().runTaskTimer(plugin,this::tick,20,20);}
+ static boolean supports(Entity entity){return BossIntegrity.boss(entity)||CombatLab.dummy(entity);}
  static boolean applying(){return applying;}
  static boolean secondary(){return damageContext!=null;}
  static boolean dotFrom(Entity owner,Entity target){return damageContext!=null&&damageContext.owner().equals(owner.getUniqueId())&&damageContext.target().equals(target.getUniqueId());}
  static boolean nonlethal(Entity target){return damageContext!=null&&damageContext.poison()&&damageContext.target().equals(target.getUniqueId());}
  boolean potion(Player owner,LivingEntity target,PotionEffectType type,int ticks,int amplifier){
-  if(!BossIntegrity.boss(target))return target.addPotionEffect(new PotionEffect(type,ticks,amplifier));
+  if(!supports(target))return target.addPotionEffect(new PotionEffect(type,ticks,amplifier));
   if(!RareBalance.bossEnabled()||!valid(target))return false;
   // Undead and several other vanilla species ignore Poison. Boss DOT is simulated
   // once per second, attributed to the real attacker, and still fires damage events.
@@ -38,13 +39,13 @@ final class RareBossEffects {
  }
  boolean poisoned(LivingEntity target){var effects=dots.get(target.getUniqueId());return effects!=null&&effects.get(Kind.POISON)!=null&&effects.get(Kind.POISON).end()>Bukkit.getCurrentTick();}
  boolean burning(LivingEntity target){var effects=dots.get(target.getUniqueId());return effects!=null&&effects.get(Kind.BURN)!=null&&effects.get(Kind.BURN).end()>Bukkit.getCurrentTick();}
- void burn(Player owner,LivingEntity target,int ticks,int amplifier){
-  if(!BossIntegrity.boss(target)){target.setFireTicks(Math.max(target.getFireTicks(),ticks));return;}
-  if(!RareBalance.bossEnabled()||!valid(target)||dots.size()>=512&&!dots.containsKey(target.getUniqueId()))return;
-  dots.computeIfAbsent(target.getUniqueId(),id->new HashMap<>()).put(Kind.BURN,new Dot(owner.getUniqueId(),amplifier,Bukkit.getCurrentTick()+ticks));
+ boolean burn(Player owner,LivingEntity target,int ticks,int amplifier){
+  if(!supports(target)){target.setFireTicks(Math.max(target.getFireTicks(),ticks));return true;}
+  if(!RareBalance.bossEnabled()||!valid(target)||dots.size()>=512&&!dots.containsKey(target.getUniqueId()))return false;
+  dots.computeIfAbsent(target.getUniqueId(),id->new HashMap<>()).put(Kind.BURN,new Dot(owner.getUniqueId(),amplifier,Bukkit.getCurrentTick()+ticks));return true;
  }
  void push(LivingEntity target,Vector force){
-  if(BossIntegrity.boss(target)){
+  if(supports(target)){
    if(!RareBalance.bossEnabled()||!valid(target))return;
    if(plugin.customEncounter.push(target,force.clone().multiply(RareBalance.bossNumber("knockbackMultiplier",.75,0,2))))return;
   }

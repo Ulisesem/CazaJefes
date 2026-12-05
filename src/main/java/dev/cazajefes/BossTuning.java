@@ -24,6 +24,8 @@ final class BossTuning {
    if(!old.has("radii")&&old.has("points")&&number(old,"points",48,24,64)==32){old.addProperty("points",48);changed=true;}
   }
   changed|=merge(combat,"eggParticles",eggDefaults());
+  changed|=merge(combat,"opportunities",OpportunityRules.defaults());
+  changed|=merge(combat,"telegraph",TelegraphSettings.defaults());
   changed|=merge(combat,"axeThrow",AxeThrowSettings.defaults());
   changed|=merge(combat,"crossbowSupport",SupportHordeSettings.defaults());
   BossCatalog.Tier tier=BossCatalog.Tier.COMMON;boolean mini=true;org.bukkit.entity.EntityType entity=org.bukkit.entity.EntityType.ZOMBIE;
