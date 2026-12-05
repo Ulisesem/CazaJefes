@@ -258,9 +258,23 @@ public final class BossManager implements Listener {
          this.setScale(var5, var8);
          var5.setHealth(Math.min(var10, var5.getAttribute(Attribute.MAX_HEALTH).getValue()));
          AnimalBossSizing.apply(var5,var4);MiniBossSizing.apply(var5,var4);
-         if(fromEgg&&!HatchSpace.clear(var5,Math.max(hatchBounds.getWidthX(),hatchBounds.getWidthZ())*(var5.getAttribute(Attribute.SCALE)==null?1:var5.getAttribute(Attribute.SCALE).getValue())/Math.max(.01,hatchInitialScale),hatchBounds.getHeight()*(var5.getAttribute(Attribute.SCALE)==null?1:var5.getAttribute(Attribute.SCALE).getValue())/Math.max(.01,hatchInitialScale),((CazaJefesPlugin)plugin).terrain,BossTuning.section(var4,"hatching"))){var5.remove();return null;}
+         if(fromEgg){
+            var hatchConfig=BossTuning.section(var4,"hatching");
+            var hatchScale=var5.getAttribute(Attribute.SCALE);
+            double currentScale=hatchScale==null?1:hatchScale.getValue();
+            double baseWidth=Math.max(hatchBounds.getWidthX(),hatchBounds.getWidthZ())/Math.max(.01,hatchInitialScale);
+            double baseHeight=hatchBounds.getHeight()/Math.max(.01,hatchInitialScale);
+            var sizes=HatchAdaptation.choices(currentScale,baseWidth,baseHeight,BossTuning.number(hatchConfig,"minimumScale",.25,.25,2),
+                hatchScale!=null&&var4.custom().options().compactBody()&&BossTuning.flag(hatchConfig,"compactFallback",true));
+            var rejected=new java.util.LinkedHashSet<String>();
+            final LivingEntity openingBoss=var5;
+            boolean opened=HatchAdaptation.open(sizes,scale->{if(hatchScale!=null)hatchScale.setBaseValue(scale);},
+                scale->HatchSpace.clear(openingBoss,baseWidth*scale,baseHeight*scale,((CazaJefesPlugin)plugin).terrain,hatchConfig,rejected));
+            if(!opened){plugin.getLogger().warning("[Apertura "+plugin.getPluginMeta().getVersion()+"] "+var4.id()+" en "+var2.getWorld().getName()+" "+var2.getBlockX()+","+var2.getBlockY()+","+var2.getBlockZ()+" · escalas="+sizes+" · restricciones="+rejected);var5.remove();return null;}
+         }
          fitBossBody(var5,var4);
-         if(!((CazaJefesPlugin)plugin).safety.place(var5)){plugin.getLogger().warning("Sin espacio seguro para "+var4.id()+" en "+var2.getWorld().getName()+" "+var2.getBlockX()+","+var2.getBlockY()+","+var2.getBlockZ());var5.remove();return null;}
+         // Egg clearance already validates the chosen scaled volume. The native bounding box may still reflect the pre-scale body this tick.
+         if(!fromEgg&&!((CazaJefesPlugin)plugin).safety.place(var5)){plugin.getLogger().warning("Sin espacio seguro para "+var4.id()+" en "+var2.getWorld().getName()+" "+var2.getBlockX()+","+var2.getBlockY()+","+var2.getBlockZ());var5.remove();return null;}
          ArenaBoundary.pin(var5,var5.getLocation());
          this.encounters.put(var19, new BossManager.Encounter(var19, var4, var5.getLocation(), var5, var3));
          long var22 = this.plugin.getConfig().getLong("bosses.attack-interval-ticks", 50L);
@@ -402,7 +416,7 @@ public final class BossManager implements Listener {
             if(!((CazaJefesPlugin)plugin).guard.canAttackBoss(var3)){var3.sendMessage("Despierta el huevo en supervivencia o aventura.");return;}
             var shell=var2.location.getBlock().getState();var2.location.getBlock().setType(Material.AIR,false);
             LivingEntity awakened;try{awakened=this.spawnBoss(var2.definition.id(),var2.location.clone().add(.5,0,.5),var3.getName(),true);}catch(RuntimeException failure){shell.update(true,false);plugin.getLogger().log(java.util.logging.Level.SEVERE,"Error al despertar "+var2.definition.id(),failure);var3.sendMessage("No se pudo despertar; el huevo se ha conservado. Revisa la consola.");return;}
-            if(awakened==null){shell.update(true,false);var3.sendMessage("No hay espacio permitido para este boss junto al huevo. Libera espacio alrededor o colócalo en una zona de combate. El huevo se conserva y la bedrock permanece intacta.");return;}
+            if(awakened==null){shell.update(true,false);var3.sendMessage("[CazaJefes "+plugin.getPluginMeta().getVersion()+"] No se pudo abrir el huevo incluso ajustando el tamaño. El huevo se conserva; el motivo está en consola bajo [Apertura].");return;}
             for(Player online:plugin.getServer().getOnlinePlayers())online.sendMessage(BossAnnouncements.awakened(var3.getName(),var2.definition));
             this.eggsByBlock.remove(this.key(var2.location));
             this.encounters.remove(var2.id);
@@ -644,7 +658,7 @@ public final class BossManager implements Listener {
       var bounds=boss.getBoundingBox();
       double width=Math.max(bounds.getWidthX(),bounds.getWidthZ());
       double reduction=Math.min(1,Math.min(1.7/Math.max(.1,width),2.85/Math.max(.1,bounds.getHeight())));
-      if(reduction<1)scale.setBaseValue(Math.max(2.0,scale.getBaseValue()*reduction));
+      if(reduction<1)scale.setBaseValue(Math.min(scale.getBaseValue(),Math.max(2.0,scale.getBaseValue()*reduction)));
    }
 
    private void setScale(LivingEntity boss,double scale) {

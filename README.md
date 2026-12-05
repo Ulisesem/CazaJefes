@@ -1,3 +1,7 @@
+# CazaJefes 1.60.1 · testRefactor
+
+[Apertura de huevos y auras compartidas](docs/CAMBIOS-1.60.1.md).
+
 # CazaJefes 1.60.0 · testRefactor
 
 [Apertura de huevos y auras compartidas](docs/CAMBIOS-1.60.0.md).

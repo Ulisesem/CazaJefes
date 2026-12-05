@@ -1,0 +1,20 @@
+{
+  "version": "1.60.1",
+  "date": "2026-12-05",
+  "tests": {
+    "ai": 59,
+    "CazaJefes": 375
+  },
+  "total": 434,
+  "build": "JDK 21 javac / JUnitCore",
+  "paperLiveTest": "No ejecutado: conexiones locales no disponibles",
+  "scenarios": [
+    "boss grande abre en cueva protegida de dos bloques sin romper terreno",
+    "cuerpos nativos grandes",
+    "conserva tamaño preferido si cabe",
+    "mínimo del administrador respetado",
+    "radio horizontal completo antes de otras alturas",
+    "fallos de bloque y registro diferenciados",
+    "bedrock y PvP no se omiten con escala reducida"
+  ]
+}

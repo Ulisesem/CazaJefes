@@ -12,6 +12,7 @@ import org.bukkit.util.BoundingBox;
 /** Plan a complete chamber before mutating terrain; blocked sites can use nearby supported space. */
 final class HatchSpace {
  interface Access {
+  default void rejected(String reason){}
   boolean allowed(Location at);
   default boolean supported(Location at){return HatchSpace.supported(at);}
   boolean terrain(Block block);
@@ -21,7 +22,11 @@ final class HatchSpace {
  }
  private record Plan(Location at,Map<Block,BlockData> blocks){}
  static boolean clear(LivingEntity boss,double width,double height,TerrainRestoration terrain,JsonObject config){
+  return clear(boss,width,height,terrain,config,new LinkedHashSet<>());
+ }
+ static boolean clear(LivingEntity boss,double width,double height,TerrainRestoration terrain,JsonObject config,Set<String> reasons){
   return clear(boss,width,height,HatchSettings.read(config),new Access(){
+   public void rejected(String reason){reasons.add(reason);}
    public boolean allowed(Location at){return ArenaBoundary.allows(boss,at)&&PvpRelations.allowsAt(at);}
    public boolean terrain(Block block){return ArenaBoundary.allowsTerrain(boss,block.getLocation());}
    public boolean change(Block block){return new EntityChangeBlockEvent(boss,block,Material.CAVE_AIR.createBlockData()).callEvent();}
@@ -45,7 +50,7 @@ final class HatchSpace {
  static List<Location> candidates(Location origin,HatchSettings settings){
   List<Location> locations=new ArrayList<>();
   for(int dy:new int[]{1,2,3,4,-1})locations.add(origin.clone().add(0,dy,0));
-  outer:for(int ring=1;ring<=settings.searchRadius();ring++)for(int dy:new int[]{0,1,-1,2})for(int side=0;side<8;side++){
+  outer:for(int dy:new int[]{0,1,-1,2})for(int ring=1;ring<=settings.searchRadius();ring++)for(int side=0;side<8;side++){
    double angle=side*Math.PI/4;locations.add(origin.clone().add(Math.round(Math.cos(angle)*ring),dy,Math.round(Math.sin(angle)*ring)));
    if(locations.size()>=settings.maxCandidates())break outer;
   }
@@ -57,28 +62,32 @@ final class HatchSpace {
   return floor.isSolid()&&floor!=Material.MAGMA_BLOCK&&floor!=Material.CACTUS||floor==Material.WATER||floor==Material.BUBBLE_COLUMN;
  }
  private static Plan inspect(Location at,double width,double height,boolean clearing,Access access){
-  if(!Double.isFinite(width)||!Double.isFinite(height)||width<=0||height<=0)return null;
+  if(!Double.isFinite(width)||!Double.isFinite(height)||width<=0||height<=0){access.rejected("dimensiones inválidas");return null;}
   var world=at.getWorld();var box=new BoundingBox(at.getX()-width/2-.15,at.getY(),at.getZ()-width/2-.15,at.getX()+width/2+.15,at.getY()+height+.05,at.getZ()+width/2+.15);
-  if(box.getMinY()<world.getMinHeight()||box.getMaxY()>=world.getMaxHeight()||!world.getWorldBorder().isInside(at)||!access.allowed(at))return null;
+  if(box.getMinY()<world.getMinHeight()||box.getMaxY()>=world.getMaxHeight()){access.rejected("altura fuera del mundo");return null;}
+  if(!world.getWorldBorder().isInside(at)){access.rejected("borde del mundo");return null;}
+  if(!access.allowed(at)){access.rejected("arena o PvP no permitido");return null;}
   int minX=(int)Math.floor(box.getMinX()),maxX=(int)Math.floor(box.getMaxX()),minY=(int)Math.floor(box.getMinY()),maxY=(int)Math.floor(box.getMaxY()),minZ=(int)Math.floor(box.getMinZ()),maxZ=(int)Math.floor(box.getMaxZ());
-  if((long)(maxX-minX+1)*(maxY-minY+1)*(maxZ-minZ+1)>4096)return null;
+  if((long)(maxX-minX+1)*(maxY-minY+1)*(maxZ-minZ+1)>4096){access.rejected("volumen del boss demasiado grande");return null;}
   Map<Block,BlockData> blocks=new LinkedHashMap<>();
   for(int x=minX;x<=maxX;x++)for(int z=minZ;z<=maxZ;z++){
-   if(!world.isChunkLoaded(x>>4,z>>4))return null;
+   if(!world.isChunkLoaded(x>>4,z>>4)){access.rejected("chunk no cargado");return null;}
    for(int y=minY;y<=maxY;y++){
-    Block block=world.getBlockAt(x,y,z);if(!access.allowed(block.getLocation()))return null;
+    Block block=world.getBlockAt(x,y,z);if(!access.allowed(block.getLocation())){access.rejected("arena o PvP no permitido");return null;}
     if(block.isPassable()||block.isLiquid())continue;
-    if(!clearing||block.getType()==Material.BEDROCK||!access.terrain(block))return null;
+    if(block.getType()==Material.BEDROCK){access.rejected("bedrock");return null;}
+    if(!clearing){access.rejected("espacio ocupado");return null;}
+    if(!access.terrain(block)){access.rejected("terreno protegido");return null;}
     blocks.put(block,block.getBlockData());
    }
   }
   return new Plan(at,blocks);
  }
  private static boolean apply(LivingEntity boss,Plan plan,Access access){
-  for(var entry:plan.blocks().entrySet())if(!access.change(entry.getKey())||!entry.getKey().getBlockData().equals(entry.getValue()))return false;
+  for(var entry:plan.blocks().entrySet())if(!access.change(entry.getKey())||!entry.getKey().getBlockData().equals(entry.getValue())){access.rejected("cambio de bloque cancelado por otro plugin");return false;}
   Location before=boss.getLocation();boolean moved=before.distanceSquared(plan.at())>.0001;
-  if(moved&&!boss.teleport(plan.at()))return false;
-  if(!plan.blocks().isEmpty()&&!access.remember(plan.blocks().keySet())){if(moved)boss.teleport(before);return false;}
+  if(moved&&!boss.teleport(plan.at())){access.rejected("teletransporte cancelado");return false;}
+  if(!plan.blocks().isEmpty()&&!access.remember(plan.blocks().keySet())){if(moved)boss.teleport(before);access.rejected("no se pudo guardar la restauración");return false;}
   for(var entry:plan.blocks().entrySet()){
    Block block=entry.getKey();block.setType(Material.CAVE_AIR,false);
    CosmeticFX.emit(Particle.BLOCK,block.getLocation().add(.5,.5,.5),2,.2,.2,.2,0,entry.getValue());

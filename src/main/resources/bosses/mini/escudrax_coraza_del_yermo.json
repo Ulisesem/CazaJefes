@@ -134,7 +134,9 @@
     "hatching": {
       "searchRadius": 6,
       "maxCandidates": 128,
-      "allowClearing": true
+      "allowClearing": true,
+      "compactFallback": true,
+      "minimumScale": 0.25
     }
   },
   "ai": {
