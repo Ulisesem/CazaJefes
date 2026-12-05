@@ -23,7 +23,8 @@ final class RareBossEffects {
  static boolean dotFrom(Entity owner,Entity target){return damageContext!=null&&damageContext.owner().equals(owner.getUniqueId())&&damageContext.target().equals(target.getUniqueId());}
  static boolean nonlethal(Entity target){return damageContext!=null&&damageContext.poison()&&damageContext.target().equals(target.getUniqueId());}
  boolean potion(Player owner,LivingEntity target,PotionEffectType type,int ticks,int amplifier){
-  if(!supports(target))return target.addPotionEffect(new PotionEffect(type,ticks,amplifier));
+  if(target instanceof Player victim&&owner!=victim&&!PvpRelations.enemy(owner,victim))return false;
+  if(!supports(target)){boolean changed=target.addPotionEffect(new PotionEffect(type,ticks,amplifier));if(changed)BossEffects.disown(target,type);return changed;}
   if(!RareBalance.bossEnabled()||!valid(target))return false;
   // Undead and several other vanilla species ignore Poison. Boss DOT is simulated
   // once per second, attributed to the real attacker, and still fires damage events.
@@ -40,6 +41,7 @@ final class RareBossEffects {
  boolean poisoned(LivingEntity target){var effects=dots.get(target.getUniqueId());return effects!=null&&effects.get(Kind.POISON)!=null&&effects.get(Kind.POISON).end()>Bukkit.getCurrentTick();}
  boolean burning(LivingEntity target){var effects=dots.get(target.getUniqueId());return effects!=null&&effects.get(Kind.BURN)!=null&&effects.get(Kind.BURN).end()>Bukkit.getCurrentTick();}
  boolean burn(Player owner,LivingEntity target,int ticks,int amplifier){
+  if(target instanceof Player victim&&!PvpRelations.enemy(owner,victim))return false;
   if(!supports(target)){target.setFireTicks(Math.max(target.getFireTicks(),ticks));return true;}
   if(!RareBalance.bossEnabled()||!valid(target)||dots.size()>=512&&!dots.containsKey(target.getUniqueId()))return false;
   dots.computeIfAbsent(target.getUniqueId(),id->new HashMap<>()).put(Kind.BURN,new Dot(owner.getUniqueId(),amplifier,Bukkit.getCurrentTick()+ticks));return true;

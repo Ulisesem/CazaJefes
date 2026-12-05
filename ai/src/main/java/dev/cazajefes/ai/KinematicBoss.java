@@ -117,11 +117,11 @@ public final class KinematicBoss extends AbstractCustomBoss {
         }
         
         // Proactive path clearing: break blocks between boss and target
-        if(approach&&target!=null&&mayClimb){
+        if(approach&&target!=null&&!profile().aquatic()){
             double distSq=origin.distanceSquared(target.getLocation());
             if(distSq<=100){
                 // Try to break blocks in the path toward the target every few ticks
-                int pathBreakInterval=2;
+                int pathBreakInterval=1;
                 if(++verticalBlockedTicks%pathBreakInterval==0){
                     // Calculate direction to target and check blocks along the path
                     Vector toTarget=target.getLocation().toVector().subtract(origin.toVector());

@@ -26,6 +26,7 @@ final class BossTuning {
   changed|=merge(combat,"eggParticles",eggDefaults());
   changed|=merge(combat,"opportunities",OpportunityRules.defaults());
   changed|=merge(combat,"telegraph",TelegraphSettings.defaults());
+  changed|=merge(combat,"excavation",BreachSettings.defaults());
   changed|=merge(combat,"axeThrow",AxeThrowSettings.defaults());
   changed|=merge(combat,"crossbowSupport",SupportHordeSettings.defaults());
   BossCatalog.Tier tier=BossCatalog.Tier.COMMON;boolean mini=true;org.bukkit.entity.EntityType entity=org.bukkit.entity.EntityType.ZOMBIE;
@@ -33,6 +34,7 @@ final class BossTuning {
       if(document.has("mini"))mini=document.get("mini").getAsBoolean();
       if(document.has("entity"))entity=org.bukkit.entity.EntityType.valueOf(document.get("entity").getAsString());
   }catch(RuntimeException invalid){/* Catalog validation handles malformed identities. */}
+  if(entity==org.bukkit.entity.EntityType.ARMADILLO)changed|=merge(combat,"armadilloShell",ArmadilloShellSettings.defaults());
   changed|=merge(combat,"difficulty",BossDifficulty.defaults(tier,mini));
   changed|=merge(combat,"specialWeaponLoot",SpecialWeaponLoot.defaults(entity,tier,mini));
   if(!document.has("ai")){document.add("ai",new JsonObject());changed=true;}

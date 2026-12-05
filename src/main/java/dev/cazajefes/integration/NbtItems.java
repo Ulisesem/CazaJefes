@@ -10,10 +10,11 @@ public final class NbtItems {
     private record Tiles(Method get,Method modify,Method merge,Method parse) {}
     private static Hook hook;
     private static Tiles tiles;
+    private static Method entityModify,setString;
 
     public static void load(Plugin owner) {
         hook = null;
-        tiles = null;
+        tiles = null;entityModify=null;setString=null;
         var provider = owner.getServer().getPluginManager().getPlugin("NBTAPI");
         if (provider == null || !provider.isEnabled()) return;
         try {
@@ -24,6 +25,7 @@ public final class NbtItems {
                 nbt.getMethod("itemStackFromNBT",readable));
             var state=org.bukkit.block.BlockState.class;
             var write=loader.loadClass("de.tr7zw.nbtapi.iface.ReadWriteNBT");
+            entityModify=nbt.getMethod("modify",org.bukkit.entity.Entity.class,java.util.function.Consumer.class);setString=write.getMethod("setString",String.class,String.class);
             tiles=new Tiles(nbt.getMethod("get",state,java.util.function.Function.class),
                 nbt.getMethod("modify",state,java.util.function.Consumer.class),
                 write.getMethod("mergeCompound",readable),nbt.getMethod("parseNBT",String.class));
@@ -32,6 +34,13 @@ public final class NbtItems {
         }
     }
 
+    public static boolean idleArmadillo(org.bukkit.entity.Armadillo entity){
+        if(entity.getState()==org.bukkit.entity.Armadillo.State.IDLE)return true;
+        if(entityModify==null)return false;double health=entity.getHealth();double maximum=entity.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getBaseValue();
+        try{entityModify.invoke(null,entity,(java.util.function.Consumer<Object>)value->{try{setString.invoke(value,"state","idle");}catch(ReflectiveOperationException ex){throw new IllegalStateException(ex);}});
+            entity.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).setBaseValue(maximum);entity.setHealth(Math.min(health,entity.getMaxHealth()));return entity.getState()==org.bukkit.entity.Armadillo.State.IDLE;
+        }catch(ReflectiveOperationException|RuntimeException|LinkageError ex){return false;}
+    }
     public static String snapshotTile(org.bukkit.block.BlockState state){
         var bridge=tiles;
         if(bridge==null)return null;

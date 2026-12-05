@@ -87,6 +87,7 @@ public final class PacketBossVisuals implements BossVisuals {
         private List<Equipment> cachedEquipment=List.of();
         private int nextAudience,nextEquipment;
         private double lastScale=Double.NaN;
+        private int lastShell=-1;
 
         PacketView(int id,UUID uuid,EntityType species,LivingEntity body,ItemStack helmet,double offset){
             this.id=id;
@@ -138,6 +139,7 @@ public final class PacketBossVisuals implements BossVisuals {
                         if(viewer!=null&&viewer.getWorld()==at.getWorld())sendScale(viewer,lastScale);
                     }
                 }
+                if(body instanceof org.bukkit.entity.Armadillo){int shell=body.getPersistentDataContainer().getOrDefault(new org.bukkit.NamespacedKey("cazajefes","armadillo_shell_until"),org.bukkit.persistence.PersistentDataType.LONG,0L)>System.currentTimeMillis()?2:0;if(shell!=lastShell){lastShell=shell;for(UUID uuid:viewers){var viewer=Bukkit.getPlayer(uuid);if(viewer!=null)send(viewer,new WrapperPlayServerEntityMetadata(id,List.of(new EntityData<>(17,EntityDataTypes.ARMADILLO_STATE,shell==2?com.github.retrooper.packetevents.protocol.entity.armadillo.ArmadilloState.SCARED:com.github.retrooper.packetevents.protocol.entity.armadillo.ArmadilloState.IDLE))));}}}
                 nextEquipment=tick+10;
             }
         }
@@ -173,6 +175,7 @@ public final class PacketBossVisuals implements BossVisuals {
                     metadata.add(new EntityData<>(2,EntityDataTypes.OPTIONAL_ADV_COMPONENT,Optional.of(name)));
                     metadata.add(new EntityData<>(3,EntityDataTypes.BOOLEAN,true));
                 }
+                if(body instanceof org.bukkit.entity.Armadillo)metadata.add(new EntityData<>(17,EntityDataTypes.ARMADILLO_STATE,body.getPersistentDataContainer().getOrDefault(new org.bukkit.NamespacedKey("cazajefes","armadillo_shell_until"),org.bukkit.persistence.PersistentDataType.LONG,0L)>System.currentTimeMillis()?com.github.retrooper.packetevents.protocol.entity.armadillo.ArmadilloState.SCARED:com.github.retrooper.packetevents.protocol.entity.armadillo.ArmadilloState.IDLE));
                 if(body instanceof Slime slime)metadata.add(new EntityData<>(16,EntityDataTypes.INT,slime.getSize()));
             }
             send(viewer,new WrapperPlayServerEntityMetadata(id,metadata));

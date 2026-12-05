@@ -79,6 +79,16 @@
       "groundPoints": 18,
       "particleSize": 0.6,
       "radiusScale": 1
+    },
+    "excavation": {
+      "maximumBlocks": 96,
+      "lookAhead": 6,
+      "pursuitSpeedMultiplier": 1.25,
+      "tntEnabled": true,
+      "tntCooldownTicks": 160,
+      "fuseTicks": 30,
+      "blastRadius": 3,
+      "playerDamage": 6
     }
   },
   "ai": {

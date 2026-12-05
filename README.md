@@ -1,3 +1,7 @@
+# CazaJefes 1.57.0 · testRefactor
+
+[PvP, excavación y corrección del armadillo](docs/CAMBIOS-1.57.0.md).
+
 # CazaJefes 1.56.0 · testRefactor
 
 [Entrenamiento, contrajuego y oportunidades de combate](docs/CAMBIOS-1.56.0.md).

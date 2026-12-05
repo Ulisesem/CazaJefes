@@ -89,6 +89,7 @@ final class CustomEncounter implements BossEnvironment {
     void interrupt(LivingEntity body,int ticks){var boss=loop.get(body.getUniqueId());if(boss!=null)boss.stun(ticks);}
     boolean special(LivingEntity body,String id){var boss=loop.get(body.getUniqueId());return boss!=null&&boss.profile().attacks().stream().anyMatch(attack->attack.id().equals(id)&&attack.special());}
     double attackRadius(LivingEntity body,String id,double fallback){var boss=loop.get(body.getUniqueId());return boss==null?fallback:boss.profile().attacks().stream().filter(attack->attack.id().equals(id)).mapToDouble(dev.cazajefes.ai.BossAttack::radius).findFirst().orElse(fallback);}
+    void reserveBreach(LivingEntity entity,int ticks){var boss=loop.get(entity.getUniqueId());if(boss!=null)boss.holdSpecial(ticks);}
     boolean pursuing(LivingEntity entity){var boss=loop.get(entity.getUniqueId());return boss!=null&&boss.state()==dev.cazajefes.ai.BossState.MOVING;}
 
     boolean attacking(LivingEntity entity){
@@ -244,7 +245,7 @@ final class CustomEncounter implements BossEnvironment {
         return plugin.abilities.signature(boss.body(),definition,target,BossStages.phase(boss.body()),requested);
     }
 
-    @Override public double movementSpeed(CustomBoss boss){var effect=boss.body().getPotionEffect(org.bukkit.potion.PotionEffectType.SPEED);var slow=boss.body().getPotionEffect(org.bukkit.potion.PotionEffectType.SLOWNESS);return RareBossRules.speed(effect==null?0:effect.getAmplifier()+1,slow==null?0:slow.getAmplifier()+1,boss.body().hasPotionEffect(org.bukkit.potion.PotionEffectType.NAUSEA));}
+    @Override public double movementSpeed(CustomBoss boss){var effect=boss.body().getPotionEffect(org.bukkit.potion.PotionEffectType.SPEED);var slow=boss.body().getPotionEffect(org.bukkit.potion.PotionEffectType.SLOWNESS);return caves.speed(boss.body())*RareBossRules.speed(effect==null?0:effect.getAmplifier()+1,slow==null?0:slow.getAmplifier()+1,boss.body().hasPotionEffect(org.bukkit.potion.PotionEffectType.NAUSEA));}
     @Override public void heartbeat(CustomBoss boss){
         BossBuffs.apply(boss.body());
         var tracker=stages.get(boss.body().getUniqueId());

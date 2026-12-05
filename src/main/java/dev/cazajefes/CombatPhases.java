@@ -24,7 +24,7 @@ final class CombatPhases implements Listener {
    event.setCancelled(true);
    return;
   }
-  if(event.getEntity() instanceof LivingEntity living&&isBoss(living))SafeDamage.setBase(event,event.getDamage()*PhaseRules.incoming(phase(living))*BossProtection.incoming(living)*plugin.crystals.incoming(living)*(warden(living)?0.85:1)*(BossRebirth.used(living)?1.15:1));
+  if(event.getEntity() instanceof LivingEntity living&&isBoss(living))SafeDamage.setBase(event,event.getDamage()*PhaseRules.incoming(phase(living))*BossProtection.incoming(living)*plugin.species.incoming(living)*plugin.crystals.incoming(living)*(warden(living)?0.85:1)*(BossRebirth.used(living)?1.15:1));
   if(event instanceof EntityDamageByEntityEvent hit&&source(hit.getDamager()) instanceof LivingEntity attacker&&isBoss(attacker)
       &&event.getEntity() instanceof Player target&&CombatGuard.eligible(target)&&!LightningRetaliation.isActive()){
    boolean projectile=hit.getDamager() instanceof Projectile;
