@@ -58,7 +58,7 @@ final class SpecialDamage implements Listener {
         Hit hit = ACTIVE.get();
         if (hit != null && event.getDamager().getUniqueId().equals(hit.owner())
             && event.getEntity().getUniqueId().equals(hit.target()))
-            BossDeathVisuals.fixedBlastDamage(event, hit.damage());
+            BossDeathVisuals.fixedBlastDamage(event, hit.damage()*RareBossEffects.outgoing((LivingEntity)event.getDamager()));
     }
 
     @EventHandler

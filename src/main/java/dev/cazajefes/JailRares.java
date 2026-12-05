@@ -40,7 +40,7 @@ final class JailRares implements Listener {
  static boolean low(double health,double maximum){return maximum>0&&health/maximum<.35;}
  @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)
  public void prepare(EntityDamageEvent event){
-  if(!RareCombat.accepted(false,event.getFinalDamage())||!(event.getEntity() instanceof LivingEntity victim))return;
+  if(RareBossEffects.secondary()||!RareCombat.accepted(false,event.getFinalDamage())||!(event.getEntity() instanceof LivingEntity victim))return;
   Entity damager=event instanceof EntityDamageByEntityEvent hit?hit.getDamager():null;
   Entity source=damager instanceof Projectile shot&&shot.getShooter() instanceof Entity owner?owner:damager;
   Player attacker=source instanceof Player player&&CombatGuard.eligible(player)?player:null;
@@ -69,8 +69,8 @@ final class JailRares implements Listener {
     boolean eligible=switch(spec.effect()){
      case "combo"->count(combos,pair)>=2;
      case "breaker"->count(received,pair)>=3;
-     case "pursuit"->victim instanceof Player p?p.isSprinting():victim.getVelocity().clone().setY(0).lengthSquared()>.04;
-     case "venom"->victim.hasPotionEffect(PotionEffectType.POISON);
+     case "pursuit"->victim instanceof Player p?p.isSprinting():victim.getVelocity().clone().setY(0).lengthSquared()>.04||BossIntegrity.boss(victim)&&plugin.customEncounter.pursuing(victim);
+     case "venom"->victim.hasPotionEffect(PotionEffectType.POISON)||plugin.rareBossEffects.poisoned(victim);
      case "spectral"->victim.hasPotionEffect(PotionEffectType.INVISIBILITY)||victim.hasPotionEffect(PotionEffectType.GLOWING);
      case "pull"->attacker.getLocation().distanceSquared(victim.getLocation())>4;
      case "harvest"->victim.getHealth()/victim.getMaxHealth()<.4&&!(victim instanceof Player p&&items.armorCounter(p,"garlic"));
@@ -83,11 +83,13 @@ final class JailRares implements Listener {
      case "combo"->extra+=RareBalance.damage(spec.id(),n);
      case "pursuit"->multiplier+=RareBalance.damage(spec.id(),.05+.05*n);
      case "venom","spectral"->multiplier+=RareBalance.damage(spec.id(),.05+.05*n);
-     case "sky","fury","scorch"->{if(!spec.effect().equals("scorch")||victim.getFireTicks()>0)multiplier+=RareBalance.damage(spec.id(),.04+.04*n);else offense.remove(offense.size()-1);}
+     case "sky","fury","scorch"->{if(!spec.effect().equals("scorch")||(victim.getFireTicks()>0||plugin.rareBossEffects.burning(victim)))multiplier+=RareBalance.damage(spec.id(),.04+.04*n);else offense.remove(offense.size()-1);}
      default->{}
     }
    }
   }
+  int guard=defense.stream().filter(proc->proc.spec().effect().equals("guard")).mapToInt(Proc::level).max().orElse(0);
+  multiplier=1+RareBossRules.guardBonus(multiplier-1,guard);extra=RareBossRules.guardBonus(extra,guard);
   if(multiplier>1)SafeDamage.scale(event,JailRareCatalog.outgoingCap(multiplier));
   if(extra>0)event.setDamage(EntityDamageEvent.DamageModifier.BASE,event.getDamage()+Math.min(8,extra));
   if(reduction<1)SafeDamage.scale(event,JailRareCatalog.defensiveCap(reduction));
@@ -111,37 +113,39 @@ final class JailRares implements Listener {
   if(owner!=null&&!offensive.isEmpty()){message(owner,offensive);if(target instanceof Player victim&&victim.isOnline())victim.sendMessage("§c§lRELIQUIAS §8» §f"+owner.getName()+" §7activó: "+String.join(" · ",offensive));}
   if(defender!=null&&!defensive.isEmpty())message(defender,defensive);
  }
- private boolean applyOffense(Player owner,LivingEntity target,Proc proc,ItemStack weapon){int n=proc.level();String effect=proc.spec().effect();String id=proc.spec().id();if(effect.equals("harvest"))return heal(owner,RareBalance.healing(id,n));if(effect.equals("food")){owner.setFoodLevel(Math.min(20,owner.getFoodLevel()+n));return true;}if(effect.equals("repair_weapon")){ItemStack current=owner.getInventory().getItemInMainHand();if(sameWeapon(current,weapon)&&repair(current,4*n)){owner.getInventory().setItemInMainHand(current);return true;}return false;}if(effect.equals("stride"))return potion(owner,PotionEffectType.SPEED,RareBalance.ticks(id,20*(1+n)),0);
+ private boolean applyOffense(Player owner,LivingEntity target,Proc proc,ItemStack weapon){int n=proc.level();String effect=proc.spec().effect();String id=proc.spec().id();if(effect.equals("harvest"))return heal(owner,RareBalance.healing(id,n));if(effect.equals("food")){owner.setFoodLevel(Math.min(20,owner.getFoodLevel()+n));return true;}if(effect.equals("repair_weapon")){ItemStack current=owner.getInventory().getItemInMainHand();if(sameWeapon(current,weapon)&&repair(current,4*n)){owner.getInventory().setItemInMainHand(current);return true;}return false;}if(effect.equals("stride"))return potion(owner,owner,PotionEffectType.SPEED,RareBalance.ticks(id,20*(1+n)),0);
   if(!target.isValid()||target.isDead()||!allowed(owner,target))return false;
   return switch(effect){
    case "hex"->{Mark old=hex.get(target.getUniqueId());if(hex.size()>=4096&&old==null)yield false;int level=old!=null&&old.until()>now()?Math.max(n,old.level()):n;long until=now()+RareBalance.ticks(id,80)*50L;if(!RareCounterplay.curse(target.getUniqueId(),"hex",until))yield false;hex.put(target.getUniqueId(),new Mark(level,until));yield true;}
-   case "pull"->{Vector delta=owner.getLocation().toVector().subtract(target.getLocation().toVector()).setY(0);if(delta.lengthSquared()>.01)target.setVelocity(delta.normalize().multiply(RareBalance.force(id,.3+.12*n)).setY(.15));yield true;}
-   case "launch"->{Vector v=target.getVelocity();target.setVelocity(v.setY(Math.max(v.getY(),RareBalance.force(id,.25+.12*n))));yield true;}
-   case "daze"->{boolean weak=potion(target,PotionEffectType.WEAKNESS,RareBalance.ticks(id,20*(1+n)),0);boolean nausea=potion(target,PotionEffectType.NAUSEA,RareBalance.ticks(id,40),0);yield weak||nausea;}
-   case "track"->potion(target,PotionEffectType.GLOWING,RareBalance.ticks(id,20*(2+n)),0);
-   case "breaker"->{push(owner,target,RareBalance.force(id,.6+.15*n));potion(target,PotionEffectType.WEAKNESS,RareBalance.ticks(id,20*(1+n)),0);yield true;}
+   case "pull"->{Vector delta=owner.getLocation().toVector().subtract(target.getLocation().toVector()).setY(0);if(delta.lengthSquared()>.01)plugin.rareBossEffects.push(target,delta.normalize().multiply(RareBalance.force(id,.3+.12*n)).setY(.15));yield true;}
+   case "launch"->{Vector v=target.getVelocity();plugin.rareBossEffects.push(target,v.setY(Math.max(v.getY(),RareBalance.force(id,.25+.12*n))));yield true;}
+   case "daze"->{boolean weak=potion(owner,target,PotionEffectType.WEAKNESS,RareBalance.ticks(id,20*(1+n)),0);boolean nausea=potion(owner,target,PotionEffectType.NAUSEA,RareBalance.ticks(id,40),0);yield weak||nausea;}
+   case "track"->potion(owner,target,PotionEffectType.GLOWING,RareBalance.ticks(id,20*(2+n)),0);
+   case "breaker"->{combos.remove(new Pair(target.getUniqueId(),owner.getUniqueId()));focus.remove(target.getUniqueId());push(owner,target,RareBalance.force(id,.6+.15*n));potion(owner,target,PotionEffectType.WEAKNESS,RareBalance.ticks(id,20*(1+n)),0);yield true;}
    default->true;
   };
  }
  private boolean applyDefense(Player player,LivingEntity source,Proc proc){int n=proc.level();String id=proc.spec().id();return switch(proc.spec().effect()){
   case "heal_low"->heal(player,RareBalance.healing(id,n+1));
-  case "speed_low"->potion(player,PotionEffectType.SPEED,RareBalance.ticks(id,20*(1+n)),1);
-  case "repel"->{if(source==null||!source.isValid()||source.isDead()||source instanceof Player attacker&&!RareCombat.enemy(player,attacker))yield false;push(player,source,RareBalance.force(id,.35+.1*n));potion(source,PotionEffectType.WEAKNESS,RareBalance.ticks(id,20*(1+n)),0);yield true;}
+  case "speed_low"->potion(player,player,PotionEffectType.SPEED,RareBalance.ticks(id,20*(1+n)),1);
+  case "repel"->{if(source==null||!source.isValid()||source.isDead()||source instanceof Player attacker&&!RareCombat.enemy(player,attacker))yield false;push(player,source,RareBalance.force(id,.35+.1*n));potion(player,source,PotionEffectType.WEAKNESS,RareBalance.ticks(id,20*(1+n)),0);yield true;}
   case "cleanse"->{boolean changed=RareCounterplay.healingBlocked(player.getUniqueId());for(var type:List.of(PotionEffectType.POISON,PotionEffectType.WITHER,PotionEffectType.SLOWNESS,PotionEffectType.WEAKNESS))if(player.hasPotionEffect(type)){player.removePotionEffect(type);changed=true;}RareCounterplay.cleanse(player.getUniqueId(),n);yield changed;}
   case "anchor"->true;
-  case "veil"->potion(player,PotionEffectType.INVISIBILITY,RareBalance.ticks(id,20*(1+n)),0);
+  case "veil"->potion(player,player,PotionEffectType.INVISIBILITY,RareBalance.ticks(id,20*(1+n)),0);
   case "repair_armor"->repairArmor(player,4+4*n);
   case "focus"->true;
   default->true;
  };}
  private boolean heal(Player player,double amount){if(player.getHealth()>=player.getMaxHealth())return false;var heal=new EntityRegainHealthEvent(player,amount,EntityRegainHealthEvent.RegainReason.CUSTOM);Bukkit.getPluginManager().callEvent(heal);if(heal.isCancelled()||!Double.isFinite(heal.getAmount())||heal.getAmount()<=0)return false;player.setHealth(Math.min(player.getMaxHealth(),player.getHealth()+Math.min(amount,heal.getAmount())));return true;}
- private boolean potion(LivingEntity target,PotionEffectType type,int ticks,int amplifier){if(target instanceof Player player&&(type==PotionEffectType.NAUSEA||type==PotionEffectType.BLINDNESS))ticks=RareDefinitions.clarityTicks(ticks,items.armorLevel(player,"clarity"));return target.addPotionEffect(new PotionEffect(type,ticks,amplifier));}
- private void push(Player owner,LivingEntity target,double strength){Vector away=target.getLocation().toVector().subtract(owner.getLocation().toVector()).setY(0);if(away.lengthSquared()>.01)target.setVelocity(away.normalize().multiply(strength).setY(.25));}
+ private boolean potion(Player owner,LivingEntity target,PotionEffectType type,int ticks,int amplifier){if(target instanceof Player player&&(type==PotionEffectType.NAUSEA||type==PotionEffectType.BLINDNESS))ticks=RareDefinitions.clarityTicks(ticks,items.armorLevel(player,"clarity"));return plugin.rareBossEffects.potion(owner,target,type,ticks,amplifier);}
+ private void push(Player owner,LivingEntity target,double strength){Vector away=target.getLocation().toVector().subtract(owner.getLocation().toVector()).setY(0);if(away.lengthSquared()>.01)plugin.rareBossEffects.push(target,away.normalize().multiply(strength).setY(.25));}
  private boolean repair(ItemStack item,int amount){if(item==null||!(item.getItemMeta() instanceof Damageable meta)||meta.getDamage()<=0)return false;meta.setDamage(Math.max(0,meta.getDamage()-amount));item.setItemMeta(meta);return true;}
  private boolean sameWeapon(ItemStack a,ItemStack b){if(a==null||b==null||a.getType()!=b.getType())return false;ItemStack x=a.clone(),y=b.clone();if(x.getItemMeta() instanceof Damageable d){d.setDamage(0);x.setItemMeta(d);}if(y.getItemMeta() instanceof Damageable d){d.setDamage(0);y.setItemMeta(d);}return x.isSimilar(y);}
  private boolean repairArmor(Player owner,int amount){ItemStack[] armor=owner.getInventory().getArmorContents();int slot=-1,damage=0;for(int i=0;i<armor.length;i++)if(armor[i]!=null&&armor[i].getItemMeta() instanceof Damageable d&&d.getDamage()>damage){slot=i;damage=d.getDamage();}if(slot<0||!repair(armor[slot],amount))return false;owner.getInventory().setArmorContents(armor);return true;}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)public void velocity(PlayerVelocityEvent event){Mark mark=anchor.get(event.getPlayer().getUniqueId());if(mark==null||mark.until()<=now()||armor(event.getPlayer()).getOrDefault("ancla_firme",0)==0)return;Vector velocity=event.getVelocity();velocity.setX(velocity.getX()*(.8-.1*mark.level())).setZ(velocity.getZ()*(.8-.1*mark.level()));if(velocity.getY()>0)velocity.setY(velocity.getY()*Math.max(.2,.95-.15*mark.level()));event.setVelocity(velocity);anchor.remove(event.getPlayer().getUniqueId());}
- @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)public void antidote(EntityPotionEffectEvent event){if(!(event.getEntity() instanceof Player player)||!CombatGuard.eligible(player)||event.getNewEffect()==null||event.getNewEffect().getType()!=PotionEffectType.POISON)return;int n=armor(player).getOrDefault("antidoto_carmesi",0);if(n<=0||!ready(player,"antidoto_carmesi")||Math.random()>=RareBalance.chance("antidoto_carmesi",n))return;event.setCancelled(true);spend(player,JailRareCatalog.get("antidoto_carmesi"));message(player,List.of("Antídoto Carmesí (Antidote)"));}
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)public void antidote(EntityPotionEffectEvent event){if(!(event.getEntity() instanceof Player player)||!CombatGuard.eligible(player)||event.getNewEffect()==null)return;
+  var type=event.getNewEffect().getType();if(RareCounterplay.protectedFromCurse(player.getUniqueId())&&Set.of(PotionEffectType.POISON,PotionEffectType.WITHER,PotionEffectType.SLOWNESS,PotionEffectType.WEAKNESS).contains(type)){event.setCancelled(true);return;}
+  if(type!=PotionEffectType.POISON&&type!=PotionEffectType.WITHER)return;int n=armor(player).getOrDefault("antidoto_carmesi",0);if(n<=0||!ready(player,"antidoto_carmesi")||Math.random()>=RareBalance.chance("antidoto_carmesi",n))return;event.setCancelled(true);spend(player,JailRareCatalog.get("antidoto_carmesi"));message(player,List.of("Antídoto Carmesí (Antidote)"));}
  @EventHandler(priority=EventPriority.LOWEST)public void rememberHealing(EntityRegainHealthEvent event){initialHealing.put(event,event.getAmount());}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)public void hexHealing(EntityRegainHealthEvent event){Mark mark=hex.get(event.getEntity().getUniqueId());if(mark==null||mark.until()<=now()||!RareCounterplay.healingBlocked(event.getEntity().getUniqueId(),"hex")||!Double.isFinite(event.getAmount())||event.getAmount()<=0)return;double original=initialHealing.getOrDefault(event,event.getAmount());event.setAmount(Math.max(event.getAmount()*(1-.1*mark.level()),Math.min(event.getAmount(),original*.5)));}
  private void spark(Player owner){CosmeticFX.emit(Particle.ENCHANT,owner.getLocation().add(0,1,0),6,.3,.5,.3,0);}

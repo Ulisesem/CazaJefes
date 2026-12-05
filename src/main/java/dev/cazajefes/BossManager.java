@@ -569,7 +569,9 @@ public final class BossManager implements Listener {
                BossManager.Encounter var14 = this.encounters.get(UUID.fromString(var12));
                if (var14 != null && var14.boss != null && var14.boss.isValid()) {
                   double var15 = var14.boss.getAttribute(Attribute.MAX_HEALTH).getValue();
-                  var14.boss.setHealth(Math.min(var15, var14.boss.getHealth() + var15 * 0.05));
+                  var healing = new org.bukkit.event.entity.EntityRegainHealthEvent(var14.boss,var15 * .05,org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason.CUSTOM);
+                  this.plugin.getServer().getPluginManager().callEvent(healing);
+                  if(!healing.isCancelled()&&Double.isFinite(healing.getAmount())&&healing.getAmount()>0)var14.boss.setHealth(Math.min(var15,var14.boss.getHealth()+Math.min(var15*.05,healing.getAmount())));
                   CosmeticFX.emit(Particle.HEART, var14.boss.getLocation().add(0.0, 1.0, 0.0), 5, 0.3, 0.4, 0.3, 0.02);
                }
             } catch (Exception var10) {

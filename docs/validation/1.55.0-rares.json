@@ -1,0 +1,35 @@
+{
+  "version": "1.55.0",
+  "paper": "1.21.11-132",
+  "java": 21,
+  "clientDate": "2026-12-04",
+  "tests": {
+    "ai": 48,
+    "CazaJefes": 328
+  },
+  "totalTests": 376,
+  "paperChecks": [
+    "WEAPON_PROPERTIES=true",
+    "EQUIPPED_POISON_AFFECTS_UNDEAD_BOSS=true",
+    "EQUIPPED_WEAKNESS_ON_BOSS=true",
+    "EQUIPPED_DAZE_ON_BOSS=true",
+    "DOT_HP_BEFORE=995.25 AFTER=990.9749755859375 ACCEPTED=3",
+    "UNDEAD_POISON_ACTUALLY_LOSES_HP=true",
+    "DOT_NO_EXTRA_PROC_LOOP=true",
+    "ANTIDOTE_COUNTERS_BLEED=true",
+    "CLEANSE_PRECONDITION=true",
+    "CLEANSE_REMOVES_POISON=true",
+    "CLEANSE_REAPPLICATION_WINDOW=true",
+    "UPKEEP_PRESERVES_PLAYER_RARE=true",
+    "CUSTOM_BOSS_DAMAGE_DEBUFFED=true",
+    "CANCELLED_HIT_NO_POISON=true",
+    "EQUIPPED_HEX_REDUCES_BOSS_HEAL=true",
+    "EQUIPPED_ARMOR_SPORE_AFFECTS_BOSS=true",
+    "CUSTOM_MOVEMENT_ACTUALLY_SLOWED=true",
+    "KINEMATIC_IMPULSE_ACTUALLY_MOVES_BOSS=true",
+    "POISON_NEVER_OPERATOR_ONE_SHOT=true",
+    "LOW_HP_POISON_WENT_THROUGH_DAMAGE_EVENT=true",
+    "ALL_1550_PROBES_PASSED"
+  ],
+  "limits": "Pruebas con clientes de protocolo y servidor local controlado; no prueba manual con cliente gráfico ni benchmark de carga."
+}

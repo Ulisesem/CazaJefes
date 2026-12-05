@@ -1,3 +1,7 @@
+# CazaJefes 1.55.0 · testRefactor
+
+[Rares contra bosses y counters de combate](docs/CAMBIOS-1.55.0.md).
+
 # CazaJefes 1.54.0 · testRefactor
 
 [Materiales, forja y combos configurables](docs/CAMBIOS-1.54.0.md).

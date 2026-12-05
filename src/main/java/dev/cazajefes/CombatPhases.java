@@ -32,7 +32,7 @@ final class CombatPhases implements Listener {
    double base=event.getDamage()+(!projectile&&!AbilityDamage.active()?BossEquipment.virtualSharpness(attacker):0);
    double scaled=base*PhaseRules.outgoing(phase(attacker))
        *PhaseRules.finalBonus(phase(attacker),BossRebirth.used(attacker))*(warden(attacker)?1.35:1)
-       *BossDifficulty.multiplier(attacker,melee);
+       *BossDifficulty.multiplier(attacker,melee)*RareBossEffects.outgoing(attacker);
    double maximum=AbilityDamage.active()||PillagerCombat.specialShot(hit.getDamager())||SkeletonCombat.shot(hit.getDamager())?200:80;
    SafeDamage.setBase(event,Math.min(maximum,scaled));
   }

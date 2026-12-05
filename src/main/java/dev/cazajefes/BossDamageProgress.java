@@ -19,12 +19,16 @@ final class BossDamageProgress implements Listener {
     SafeDamage.bossFloor(event);
     SafeDamage.finishLowHealth(event,boss.getHealth());
     var strength=player.isOp()?player.getPotionEffect(PotionEffectType.STRENGTH):null;
-    if (operatorStrike(player.isOp(),hit.getDamager()==player,event.getCause(),strength==null?-1:strength.getAmplifier())) {
+    if (!RareBossEffects.secondary()&&operatorStrike(player.isOp(),hit.getDamager()==player,event.getCause(),strength==null?-1:strength.getAmplifier())) {
      SafeDamage.operatorStrike(event,boss.getHealth());
     }
     SafeDamage.bossFloor(event);
     SafeDamage.finishLowHealth(event,boss.getHealth());
    }
+  }
+  if(RareBossEffects.nonlethal(boss)){
+   double allowed=Math.max(0,boss.getHealth()-1),result=event.getFinalDamage();
+   if(result>allowed)SafeDamage.scale(event,allowed/result);
   }
   plugin.rebirth.tryRebirth(event);
  }

@@ -46,7 +46,7 @@ final class RangedRares implements Listener {
  private Progress progress(Pair key){Progress p=combos.get(key);return p!=null&&p.until()>now()?p:null;}
  static double fractureBonus(int level){return 1+.1*Math.max(1,Math.min(3,level));}
  private boolean enemy(Player owner,LivingEntity target){return !target.equals(owner)&&!target.isDead()&&target.isValid()&&target.getWorld().equals(owner.getWorld())&&(!(target instanceof Player p)||RareCombat.enemy(owner,p));}
- @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)public void prepare(EntityDamageByEntityEvent e){if(secondary||JailRares.secondary||!(e.getEntity() instanceof LivingEntity target))return;Shot shot=shots.get(e.getDamager().getUniqueId());Player owner;if(shot!=null){owner=Bukkit.getPlayer(shot.owner());if(shot.until()<=now())return;}else if(e.getDamager() instanceof Player p){owner=p;Map<String,Integer> powers=powers(p.getInventory().getItemInMainHand());shot=new Shot(p.getUniqueId(),powers,p.getLocation().clone(),0,now()+1000);}else return;
+ @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)public void prepare(EntityDamageByEntityEvent e){if(RareBossEffects.secondary()||secondary||JailRares.secondary||!(e.getEntity() instanceof LivingEntity target))return;Shot shot=shots.get(e.getDamager().getUniqueId());Player owner;if(shot!=null){owner=Bukkit.getPlayer(shot.owner());if(shot.until()<=now())return;}else if(e.getDamager() instanceof Player p){owner=p;Map<String,Integer> powers=powers(p.getInventory().getItemInMainHand());shot=new Shot(p.getUniqueId(),powers,p.getLocation().clone(),0,now()+1000);}else return;
   if(owner==null||!CombatGuard.eligible(owner)||!enemy(owner,target))return;boolean shield=false;if(!RareCombat.accepted(e.isCancelled(),e.getFinalDamage()))return;boolean ranged=e.getDamager() instanceof Projectile;List<Action> actions=new ArrayList<>();
   for(var entry:shot.powers().entrySet()){String id=entry.getKey();int n=entry.getValue();if(!available(owner,id))continue;Pair pair=new Pair(owner.getUniqueId(),target.getUniqueId(),id);Progress old=progress(pair);boolean trigger=RangedProcRules.direct(id)?ranged&&RangedProcRules.rolls(id,n,Math.random()):RangedComboRules.trigger(id,old==null?0:old.count(),old!=null&&old.ranged(),ranged,fullyCharged(shot.force()),shot.origin().distanceSquared(target.getLocation()),shield);
    if(trigger&&!RangedProcRules.direct(id)&&Math.random()>=RareBalance.chance(id,n))trigger=false;
@@ -78,11 +78,12 @@ final class RangedRares implements Listener {
  }
  /* --- Activators for ranged rares, extracted from collapsed switch --- */
  private void activateFulgorAlba(Player owner,LivingEntity target,int n){
-   if(potion(target,"fulgor_alba",PotionEffectType.GLOWING,20*(2+n),0))
+   if(potion(owner,target,"fulgor_alba",PotionEffectType.GLOWING,20*(2+n),0))
      notice(owner,target,"fulgor_alba","reveló la silueta durante "+(2+n)+" s");
    fx(target.getEyeLocation(),Particle.END_ROD,16);
  }
  private void activateCenizaSolar(Player owner,LivingEntity target,int n){
+   if(BossIntegrity.boss(target)){plugin.rareBossEffects.burn(owner,target,RareBalance.ticks("ceniza_solar",20*(2+n)),n-1);notice(owner,target,"ceniza_solar","aplicó quemadura de rare al boss");fx(target.getEyeLocation(),Particle.FLAME,16);return;}
    var burn=new EntityCombustByEntityEvent(owner,target,(float)(RareBalance.ticks("ceniza_solar",20*(2+n))/20.0));
    Bukkit.getPluginManager().callEvent(burn);
    if(!burn.isCancelled()&&!target.isDead()){
@@ -102,16 +103,16 @@ final class RangedRares implements Listener {
    }
  }
  private void activateImpactoSismico(Player owner,LivingEntity target,int n){
-   if(potion(target,"impacto_sismico",PotionEffectType.LEVITATION,10*n,0)){
+   if(potion(owner,target,"impacto_sismico",PotionEffectType.LEVITATION,10*n,0)){
      Vector launch=target.getVelocity();
      launch.setY(Math.max(launch.getY(),RareBalance.force("impacto_sismico",.3+.1*n)));
-     target.setVelocity(launch);
+     plugin.rareBossEffects.push(target,launch);
      notice(owner,target,"impacto_sismico","levantó al objetivo brevemente");
    }
    ring(target.getLocation(),1.2,Particle.CLOUD);
  }
  private void activateFlechaSilencio(Player owner,LivingEntity target,int n){
-   if(potion(target,"flecha_silencio",PotionEffectType.WEAKNESS,20*(2+n),0))
+   if(potion(owner,target,"flecha_silencio",PotionEffectType.WEAKNESS,20*(2+n),0))
      notice(owner,target,"flecha_silencio","aplicó Debilidad I durante "+(2+n)+" s");
    fx(target.getEyeLocation(),Particle.ENCHANT,16);
  }
@@ -119,22 +120,22 @@ final class RangedRares implements Listener {
    Vector away=target.getLocation().toVector().subtract(owner.getLocation().toVector()).setY(0);
    if(away.lengthSquared()<.01)away=owner.getLocation().getDirection().setY(0);
    if(away.lengthSquared()>.01)
-     target.setVelocity(away.normalize().multiply(RareBalance.force("impacto_ariete",.65+.25*n)).setY(.25));
+     plugin.rareBossEffects.push(target,away.normalize().multiply(RareBalance.force("impacto_ariete",.65+.25*n)).setY(.25));
    ring(target.getLocation(),1.1,Particle.CRIT);
    notice(owner,target,"impacto_ariete","repelió al objetivo");
  }
  private void activateMunicionNecrotica(Player owner,LivingEntity target,int n){
-   if(potion(target,"municion_necrotica",PotionEffectType.WITHER,40*n,0))
+   if(potion(owner,target,"municion_necrotica",PotionEffectType.WITHER,40*n,0))
      notice(owner,target,"municion_necrotica","aplicó Wither I durante "+(2*n)+" s");
    fx(target.getEyeLocation(),Particle.SOUL,16);
  }
  private void activateDestelloUmbral(Player owner,LivingEntity target,int n){
-   if(potion(target,"destello_umbral",PotionEffectType.BLINDNESS,20*n,0))
+   if(potion(owner,target,"destello_umbral",PotionEffectType.BLINDNESS,20*n,0))
      notice(owner,target,"destello_umbral","aplicó Ceguera durante "+n+" s");
    fx(target.getEyeLocation(),Particle.SQUID_INK,12);
  }
  private void activateGrilleteHierro(Player owner,LivingEntity target,int n){
-   if(potion(target,"grillete_hierro",PotionEffectType.SLOWNESS,40,n-1))
+   if(potion(owner,target,"grillete_hierro",PotionEffectType.SLOWNESS,40,n-1))
      notice(owner,target,"grillete_hierro","aplicó Lentitud "+RareAppearance.roman(n)+" durante 2 s");
    ring(target.getLocation().add(0,.5,0),.9,Particle.ELECTRIC_SPARK);
  }
@@ -144,18 +145,18 @@ final class RangedRares implements Listener {
    notice(owner,target,"carga_inestable","añadió "+RangedProcRules.extraDamage("carga_inestable",n)+" HP al impacto");
  }
  private void activateMarcaCazador(Player owner,LivingEntity target,int n){
-   potion(target,"marca_cazador",PotionEffectType.WITHER,40*n,0);
+   potion(owner,target,"marca_cazador",PotionEffectType.WITHER,40*n,0);
    ring(target.getLocation(),1,Particle.SOUL);
    notice(owner,target,"marca_cazador","añadió "+n+" HP al impacto e intentó aplicar Wither I");
  }
  private void activateOjoTormenta(Player owner,LivingEntity target,int n){
-   potion(target,"ojo_tormenta",PotionEffectType.SLOWNESS,60,0);
+   potion(owner,target,"ojo_tormenta",PotionEffectType.SLOWNESS,60,0);
    fx(target.getEyeLocation(),Particle.ELECTRIC_SPARK,24);
    target.getWorld().playSound(target.getLocation(),Sound.ENTITY_LIGHTNING_BOLT_IMPACT,.4f,1.7f);
    notice(owner,target,"ojo_tormenta","añadió "+n+" HP y aplicó descarga ralentizante");
  }
  private void activateEstelaBoreal(Player owner,LivingEntity target,int n){
-   if(potion(target,"estela_boreal",PotionEffectType.SLOWNESS,60,n-1))
+   if(potion(owner,target,"estela_boreal",PotionEffectType.SLOWNESS,60,n-1))
      notice(owner,target,"estela_boreal","aplicó Lentitud "+RareAppearance.roman(n)+" durante 3 s");
    for(int t:new int[]{0,10,20,30,40})later(t+1,()->{
      if(target.isValid()&&!target.isDead()){
@@ -168,13 +169,13 @@ final class RangedRares implements Listener {
    for(LivingEntity other:nearby(owner,target.getLocation(),4)){
      Vector away=other.getLocation().toVector().subtract(target.getLocation().toVector());
      if(away.lengthSquared()<.01)away=owner.getLocation().getDirection();
-     other.setVelocity(away.setY(0).normalize().multiply(RareBalance.force("marea_ascendente",.5+.18*n)).setY(.35));
+     plugin.rareBossEffects.push(other,away.setY(0).normalize().multiply(RareBalance.force("marea_ascendente",.5+.18*n)).setY(.35));
    }
    ring(target.getLocation(),4,Particle.SPLASH);
  }
  private void activateQuebranto(Player owner,LivingEntity target,int n){
-   boolean slow=potion(target,"quebranto",PotionEffectType.SLOWNESS,20*(3+n),0);
-   boolean weak=potion(target,"quebranto",PotionEffectType.WEAKNESS,20*(3+n),0);
+   boolean slow=potion(owner,target,"quebranto",PotionEffectType.SLOWNESS,20*(3+n),0);
+   boolean weak=potion(owner,target,"quebranto",PotionEffectType.WEAKNESS,20*(3+n),0);
    ring(target.getLocation(),1.2,Particle.CRIT);
    if(slow||weak)
      notice(owner,target,"quebranto","aplicó Lentitud I y Debilidad I durante "+(3+n)+" s");
@@ -187,10 +188,10 @@ final class RangedRares implements Listener {
        break;
      }
  }
- private void pull(Player owner,LivingEntity target,int level){Vector v=owner.getLocation().toVector().subtract(target.getLocation().toVector()).setY(0);if(v.lengthSquared()>.1)target.setVelocity(v.normalize().multiply(RareBalance.force("cerrojo_vacio",.3+.15*level)).setY(.2));fx(target.getLocation().add(0,1,0),Particle.REVERSE_PORTAL,12);}
+ private void pull(Player owner,LivingEntity target,int level){Vector v=owner.getLocation().toVector().subtract(target.getLocation().toVector()).setY(0);if(v.lengthSquared()>.1)plugin.rareBossEffects.push(target,v.normalize().multiply(RareBalance.force("cerrojo_vacio",.3+.15*level)).setY(.2));fx(target.getLocation().add(0,1,0),Particle.REVERSE_PORTAL,12);}
  @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)public void impact(ProjectileHitEvent e){Shot shot=shots.get(e.getEntity().getUniqueId());if(shot==null||shot.until()<=now()||e.getHitEntity()!=null||e.getHitBlock()==null)return;Player owner=Bukkit.getPlayer(shot.owner());if(owner==null||!CombatGuard.eligible(owner))return;String id=shot.powers().containsKey("detonacion_grieta")?"detonacion_grieta":shot.powers().containsKey("resaca")?"resaca":null;if(id==null||!available(owner,id)||tasks.size()>128)return;int n=shot.powers().get(id);if(Math.random()>=RareBalance.chance(id,n))return;spend(owner,id);Location at=e.getHitBlock().getLocation().add(.5,.5,.5);if(e.getHitBlockFace()!=null)at.add(e.getHitBlockFace().getDirection().multiply(.65));ring(at,3,id.equals("resaca")?Particle.SPLASH:Particle.ELECTRIC_SPARK);
   if(id.equals("detonacion_grieta")){double radius=RangedProcRules.blastRadius(n);for(int tick:new int[]{1,14,27})later(tick,()->{if(valid(owner,at)){ring(at,radius,Particle.ELECTRIC_SPARK);at.getWorld().playSound(at,Sound.BLOCK_AMETHYST_BLOCK_CHIME,.35f,1.5f);}});later(40,()->{if(!valid(owner,at))return;fx(at,Particle.EXPLOSION,1);at.getWorld().playSound(at,Sound.ENTITY_GENERIC_EXPLODE,.7f,1.2f);int affected=0;for(LivingEntity target:nearby(owner,at,radius)){double health=target.getHealth(),absorption=target.getAbsorptionAmount();damage(owner,target,RangedProcRules.blastDamage(n));if(target.getHealth()<health||target.getAbsorptionAmount()<absorption){affected++;notice(owner,target,id,"explosión radial activada");}}if(affected==0)owner.sendMessage("§bDetonación de la Grieta §7» La carga explotó sin dañar objetivos.");});return;}
-  for(int t=0;t<3;t++)later(t*20+1,()->{if(valid(owner,at)){ring(at,3,Particle.SPLASH);for(LivingEntity target:nearby(owner,at,3))potion(target,"resaca",PotionEffectType.SLOWNESS,40,n-1);}});}
+  for(int t=0;t<3;t++)later(t*20+1,()->{if(valid(owner,at)){ring(at,3,Particle.SPLASH);for(LivingEntity target:nearby(owner,at,3))potion(owner,target,"resaca",PotionEffectType.SLOWNESS,40,n-1);}});}
  @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)public void sneak(PlayerToggleSneakEvent e){if(e.isSneaking())sidestep(e.getPlayer());}
  private void sidestep(Player p){Ready r=sidesteps.get(p.getUniqueId());if(r==null||r.until()<=now()||!CombatGuard.eligible(p))return;Vector facing=p.getLocation().getDirection().setY(0);if(facing.lengthSquared()<.01)return;Vector side=new Vector(-facing.getZ(),0,facing.getX()).normalize();double distance=RangedProcRules.stepDistance(r.level(),Math.random());Location from=p.getLocation();Location to=RelevoRoute.destination(from,side,distance,at->EncounterSafety.clear(p,at));if(to==null){p.sendActionBar(net.kyori.adventure.text.Component.text("Relevo Fantasma · No hay un destino libre cercano",net.kyori.adventure.text.format.NamedTextColor.AQUA));return;}later(1,()->{if(valid(p,to)&&p.getLocation().distanceSquared(from)<1&&EncounterSafety.clear(p,to)&&p.teleport(to,PlayerTeleportEvent.TeleportCause.PLUGIN)){sidesteps.remove(p.getUniqueId());fx(from.add(0,1,0),Particle.REVERSE_PORTAL,12);p.sendMessage("§b§lRelevo Fantasma §7» Te desplazaste "+String.format(java.util.Locale.ROOT,"%.1f",distance)+" bloques.");}});}
  private void notice(Player owner,LivingEntity target,String id,String detail){String name=target instanceof Player player?player.getName():target.customName()!=null?net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(target.customName()):target.getType().name();owner.sendMessage("§b§l"+RareAppearance.title(id)+" §7» §f"+name+" §7· "+detail);if(target instanceof Player player)player.sendMessage("§c§l"+RareAppearance.title(id)+" §7» §f"+owner.getName()+" §7activó esta rare contra ti.");}
@@ -198,7 +199,7 @@ final class RangedRares implements Listener {
  private List<LivingEntity> nearby(Player owner,Location at,double radius){if(!valid(owner,at))return List.of();return at.getWorld().getNearbyEntities(at,radius,radius,radius).stream().filter(e->e instanceof LivingEntity l&&enemy(owner,l)&&l.getLocation().distanceSquared(at)<=radius*radius&&owner.hasLineOfSight(l)&&visibleFrom(at,l)).map(e->(LivingEntity)e).sorted(Comparator.comparingDouble(e->e.getLocation().distanceSquared(at))).limit(8).toList();}
  private boolean visibleFrom(Location at,LivingEntity target){Location origin=at.clone().add(0,.05,0);Vector direction=target.getEyeLocation().toVector().subtract(origin.toVector());double length=direction.length();return length<.01||at.getWorld().rayTraceBlocks(origin,direction.multiply(1/length),length,FluidCollisionMode.NEVER,true)==null;}
  @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)public void reduceHealing(EntityRegainHealthEvent event){Ready mark=ruined.get(event.getEntity().getUniqueId());if(mark!=null&&mark.until()>now()&&RareCounterplay.healingBlocked(event.getEntity().getUniqueId(),"ruin")&&Double.isFinite(event.getAmount())&&event.getAmount()>0)event.setAmount(event.getAmount()*RangedProcRules.healingFactor(mark.level()));}
- private boolean potion(LivingEntity target,String id,PotionEffectType type,int ticks,int amplifier){int duration=RareBalance.ticks(id,ticks);if(target instanceof Player player&&(type==PotionEffectType.BLINDNESS||type==PotionEffectType.NAUSEA))duration=RareDefinitions.clarityTicks(duration,items.armorLevel(player,"clarity"));return target.addPotionEffect(new PotionEffect(type,duration,amplifier));}
+ private boolean potion(Player owner,LivingEntity target,String id,PotionEffectType type,int ticks,int amplifier){int duration=RareBalance.ticks(id,ticks);if(target instanceof Player player&&(type==PotionEffectType.BLINDNESS||type==PotionEffectType.NAUSEA))duration=RareDefinitions.clarityTicks(duration,items.armorLevel(player,"clarity"));return plugin.rareBossEffects.potion(owner,target,type,duration,amplifier);}
  private void damage(Player owner,LivingEntity target,double amount){if(!enemy(owner,target))return;secondary=true;try{target.damage(amount,owner);}finally{secondary=false;}}
  private void fx(Location at,Particle particle,int count){CosmeticFX.emit(particle,at,count,.2,.3,.2,0);}
  private void ring(Location at,double radius,Particle particle){for(int i=0;i<24;i++){double angle=i*Math.PI/12;CosmeticFX.emit(particle,at.clone().add(Math.cos(angle)*radius,.15,Math.sin(angle)*radius),1);}}

@@ -22,7 +22,7 @@ final class BossIntegrity implements Listener {
   double d=damage==null?0:damage.getBaseValue();
   SlimeHealth.resizePreserving(health,()->{if(slime.getSize()!=4)slime.setSize(4);},()->{max.setBaseValue(limit);if(armor!=null)armor.setBaseValue(0);if(damage!=null)damage.setBaseValue(d);},max::getValue,slime::setHealth);slime.getPersistentDataContainer().set(STABLE,PersistentDataType.BYTE,(byte)1);
  }
- @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)public void debuff(EntityPotionEffectEvent e){if(boss(e.getEntity())&&e.getNewEffect()!=null&&BossEffects.blockedOnBoss(e.getNewEffect().getType().getKey().getKey()))e.setCancelled(true);}
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)public void debuff(EntityPotionEffectEvent e){if(!RareBossEffects.applying()&&boss(e.getEntity())&&e.getNewEffect()!=null&&BossEffects.blockedOnBoss(e.getNewEffect().getType().getKey().getKey()))e.setCancelled(true);}
  @EventHandler public void quit(org.bukkit.event.player.PlayerQuitEvent e){CosmeticFX.forget(e.getPlayer().getUniqueId());}
  @EventHandler(priority=EventPriority.HIGHEST)public void split(SlimeSplitEvent e){if(boss(e.getEntity())||e.getEntity().getPersistentDataContainer().has(new NamespacedKey("cazajefes","death_visual"),PersistentDataType.BYTE))e.setCancelled(true);}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)public void fire(EntityDamageEvent e){if(boss(e.getEntity())&&switch(e.getCause()){case FIRE,FIRE_TICK,LAVA,HOT_FLOOR->true;default->false;}){e.setCancelled(true);e.getEntity().setFireTicks(0);}}

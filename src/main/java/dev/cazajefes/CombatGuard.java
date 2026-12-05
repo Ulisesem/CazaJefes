@@ -39,8 +39,8 @@ final class CombatGuard implements Listener {
                 if(!canAttackBoss(player))deny(event,"modo de juego o permisos");
                 else if(!player.getWorld().equals(victim.getWorld()))deny(event,"mundos distintos");
                 else if(!ArenaBoundary.allows(victim,player.getLocation()))deny(event,"límite de arena");
-                else if(CombatHitbox.distanceSquared(player.getEyeLocation(),victim)>576)deny(event,"fuera de alcance");
-                else if(!CombatHitbox.visible(player,victim))deny(event,"pared entre jugador y cuerpo del boss");
+                else if(!RareBossEffects.dotFrom(player,victim)&&CombatHitbox.distanceSquared(player.getEyeLocation(),victim)>576)deny(event,"fuera de alcance");
+                else if(!RareBossEffects.dotFrom(player,victim)&&!CombatHitbox.visible(player,victim))deny(event,"pared entre jugador y cuerpo del boss");
             }else if(!combatant(attacker))deny(event,"atacante no permitido");
         }
         if (combatant(attacker) && victim instanceof Player player && (!eligible(player)

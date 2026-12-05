@@ -86,6 +86,8 @@ final class CustomEncounter implements BossEnvironment {
 
     dev.cazajefes.ai.CustomBoss active(UUID id){return loop.get(id);}
 
+    boolean pursuing(LivingEntity entity){var boss=loop.get(entity.getUniqueId());return boss!=null&&boss.state()==dev.cazajefes.ai.BossState.MOVING;}
+
     boolean attacking(LivingEntity entity){
         var boss=loop.get(entity.getUniqueId());
         return boss!=null&&boss.state()==dev.cazajefes.ai.BossState.ATTACKING;
@@ -239,7 +241,7 @@ final class CustomEncounter implements BossEnvironment {
         return plugin.abilities.signature(boss.body(),definition,target,BossStages.phase(boss.body()),requested);
     }
 
-    @Override public double movementSpeed(CustomBoss boss){var effect=boss.body().getPotionEffect(org.bukkit.potion.PotionEffectType.SPEED);return effect==null?1:1+.2*(effect.getAmplifier()+1);}
+    @Override public double movementSpeed(CustomBoss boss){var effect=boss.body().getPotionEffect(org.bukkit.potion.PotionEffectType.SPEED);var slow=boss.body().getPotionEffect(org.bukkit.potion.PotionEffectType.SLOWNESS);return RareBossRules.speed(effect==null?0:effect.getAmplifier()+1,slow==null?0:slow.getAmplifier()+1,boss.body().hasPotionEffect(org.bukkit.potion.PotionEffectType.NAUSEA));}
     @Override public void heartbeat(CustomBoss boss){
         BossBuffs.apply(boss.body());
         var tracker=stages.get(boss.body().getUniqueId());
