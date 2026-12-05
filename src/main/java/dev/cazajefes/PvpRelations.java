@@ -11,8 +11,8 @@ final class PvpRelations {
   }catch(ReflectiveOperationException|RuntimeException|LinkageError ex){warn(ex);}
  }
  static boolean ally(boolean sameTeam,boolean friendlyFire){return sameTeam&&!friendlyFire;}
- private static boolean teamBlocks(Player owner,Player other){var team=owner.getScoreboard().getEntryTeam(owner.getName());return team!=null&&ally(team.hasEntry(other.getName()),team.allowFriendlyFire());}
- static boolean enemy(Player a,Player b){return a!=b&&CombatGuard.eligible(a)&&CombatGuard.eligible(b)&&a.getWorld().equals(b.getWorld())&&a.getWorld().getPVP()&&!teamBlocks(a,b)&&!teamBlocks(b,a)&&allowsAt(a.getLocation())&&allowsAt(b.getLocation());}
+ private static boolean teamBlocks(Player owner,Player other){if(!RareBalance.playerFlag("respectScoreboardTeams",true))return false;var team=owner.getScoreboard().getEntryTeam(owner.getName());return team!=null&&ally(team.hasEntry(other.getName()),team.allowFriendlyFire());}
+ static boolean enemy(Player a,Player b){return RareBalance.playerFlag("enabled",true)&&!a.getUniqueId().equals(b.getUniqueId())&&CombatGuard.eligible(a)&&CombatGuard.eligible(b)&&a.getWorld().equals(b.getWorld())&&a.getWorld().getPVP()&&!teamBlocks(a,b)&&!teamBlocks(b,a)&&allowsAt(a.getLocation())&&allowsAt(b.getLocation());}
  static boolean allowsAt(Location at){if(!required)return true;if(regions==null)return false;try{Object state=regions.test().invoke(regions.query(),regions.adapt().invoke(null,at),null,regions.flags());return state==null||!state.toString().equals("DENY");}catch(ReflectiveOperationException|RuntimeException|LinkageError ex){warn(ex);return false;}}
  private static void warn(Throwable ex){if(!warned){warned=true;plugin.getLogger().warning("No se pudo consultar PvP de WorldGuard; los efectos PvP protegidos se bloquean: "+ex.getMessage());}}
 }

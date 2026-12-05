@@ -1,0 +1,22 @@
+{
+  "version": "1.60.2",
+  "date": "2026-12-05",
+  "tests": {
+    "ai": 59,
+    "CazaJefes": 386
+  },
+  "total": 445,
+  "build": "JDK 21 javac / JUnitCore",
+  "paperLiveTest": "No ejecutado: conexiones locales no disponibles",
+  "scenarios": [
+    "jugadores enemigos admitidos como destinatarios",
+    "aliados y mundo sin PvP rechazados",
+    "modos supervivencia y aventura",
+    "identifica propietario de proyectil",
+    "combate clásico y carga moderna configurables",
+    "beneficios propios preservados",
+    "configuración conservada",
+    "avisos para los dos jugadores",
+    "repeticiones de avisos limitadas sin limitar poderes"
+  ]
+}

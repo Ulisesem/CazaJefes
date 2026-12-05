@@ -34,7 +34,7 @@ final class JailRares implements Listener {
  private boolean ready(Player owner,String id){String key=key(owner,id);return (cooldowns.containsKey(key)||cooldowns.size()<8192)&&now()>=cooldowns.getOrDefault(key,0L);}
  private void spend(Player owner,JailRareCatalog.Spec spec){cooldowns.put(key(owner,spec.id()),now()+RareBalance.cooldown(spec.id(),spec.cooldown())*1000L);}
  private Map<String,Integer> armor(Player player){Map<String,Integer> out=new HashMap<>();for(ItemStack piece:player.getInventory().getArmorContents())for(var entry:items.activeProperties(piece).entrySet()){var spec=JailRareCatalog.get(entry.getKey());if(spec!=null&&spec.group()==RareCompatibility.Group.ARMOR)out.merge(entry.getKey(),entry.getValue(),Math::max);}return out;}
- private boolean allowed(Player owner,LivingEntity target){return !target.equals(owner)&&target.getWorld().equals(owner.getWorld())&&(!(target instanceof Player player)||RareCombat.enemy(owner,player));}
+ private boolean allowed(Player owner,LivingEntity target){return !target.getUniqueId().equals(owner.getUniqueId())&&RareTargets.allowed(owner,target);}
  private int count(Map<Pair,Stack> map,Pair pair){Stack stack=map.get(pair);return stack!=null&&stack.until()>now()?stack.count():0;}
  private boolean rolling(JailRareCatalog.Spec spec,int level){return Math.random()<RareBalance.chance(spec.id(),level);}
  static boolean low(double health,double maximum){return maximum>0&&health/maximum<.35;}

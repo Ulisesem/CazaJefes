@@ -93,7 +93,7 @@ public final class CazaJefesPlugin extends JavaPlugin {
       this.getCommand("ri").setExecutor(var1);
       this.getCommand("ri").setTabCompleter(var1);
       this.getServer().getPluginManager().registerEvents(var1, this);
-      rareBossEffects=new RareBossEffects(this);duel=new DuelRelics(this,relicItems);getServer().getPluginManager().registerEvents(duel,this);
+      getServer().getPluginManager().registerEvents(new RarePvpFeedback(),this);rareBossEffects=new RareBossEffects(this);duel=new DuelRelics(this,relicItems);getServer().getPluginManager().registerEvents(duel,this);
       getServer().getPluginManager().registerEvents(new RareTools(this,relicItems),this);rareCombat=new RareCombat(this,relicItems);getServer().getPluginManager().registerEvents(rareCombat,this);rangedRares=new RangedRares(this,relicItems);getServer().getPluginManager().registerEvents(rangedRares,this);jailRares=new JailRares(this,relicItems);getServer().getPluginManager().registerEvents(jailRares,this);rareDiagnostics=new RareDiagnostics(this,relicItems);bossBoons=new BossBoons(this);getServer().getPluginManager().registerEvents(bossBoons,this);specialDamage=new SpecialDamage();getServer().getPluginManager().registerEvents(specialDamage,this);getServer().getPluginManager().registerEvents(new RegionProtection(),this);
       this.relicItems.registerRecipes();
       this.bestiary=new BestiaryMenu(this,bossManager,relicItems);

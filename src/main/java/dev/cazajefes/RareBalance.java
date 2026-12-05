@@ -9,7 +9,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** Main-thread, reloadable balance values. Invalid values retain the safe built-in default. */
 final class RareBalance {
- private static volatile JsonObject configured=new JsonObject(),bossSettings=new JsonObject();
+ private static volatile JsonObject configured=new JsonObject(),bossSettings=new JsonObject(),playerSettings=new JsonObject();
  private static final Gson JSON=new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
  private RareBalance(){}
  static void load(JavaPlugin plugin){
@@ -33,11 +33,15 @@ final class RareBalance {
    if(!boss.has("enabled"))boss.addProperty("enabled",true);
    for(var option:Map.of("weaknessReductionPerLevel",.12,"blindnessDamageReduction",.15,"nauseaSpeedReduction",.15,"damageOverTimePerLevel",.75,"knockbackMultiplier",.75).entrySet())if(!boss.has(option.getKey()))boss.addProperty(option.getKey(),option.getValue());
    root.add("bossEffects",boss);
+   if(root.has("playerEffects")&&!root.get("playerEffects").isJsonObject())throw new IllegalArgumentException("playerEffects debe ser un objeto JSON");
+   var players=root.has("playerEffects")?root.getAsJsonObject("playerEffects"):new JsonObject();
+   for(var option:Map.of("enabled",true,"legacyCombat",true,"respectScoreboardTeams",true,"activationMessages",true).entrySet())if(!players.has(option.getKey()))players.addProperty(option.getKey(),option.getValue());
+   root.add("playerEffects",players);
    Files.createDirectories(path.getParent());
    Path temporary=path.resolveSibling(path.getFileName()+".tmp");
    Files.writeString(temporary,JSON.toJson(root)+System.lineSeparator(),StandardCharsets.UTF_8);
    try{Files.move(temporary,path,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}catch(AtomicMoveNotSupportedException ignored){Files.move(temporary,path,StandardCopyOption.REPLACE_EXISTING);}
-   configured=entries.deepCopy();bossSettings=boss.deepCopy();
+   configured=entries.deepCopy();bossSettings=boss.deepCopy();playerSettings=players.deepCopy();
    return true;
   }catch(IOException|RuntimeException error){logger.warning("No se pudo cargar rare-balance.json; se conserva el balance anterior: "+error.getMessage());return false;}
  }
@@ -50,6 +54,7 @@ final class RareBalance {
   if((id.equals("regeneration")||id.equals("aura_esporas"))&&!entry.has("intervalSeconds"))entry.addProperty("intervalSeconds",id.equals("regeneration")?10:5);
   entries.add(id,entry);
  }
+ static boolean playerFlag(String key,boolean fallback){return BossTuning.flag(playerSettings,key,fallback);}
  static boolean bossEnabled(){try{return !bossSettings.has("enabled")||bossSettings.get("enabled").getAsBoolean();}catch(RuntimeException ex){return true;}}
  static double bossNumber(String key,double fallback,double minimum,double maximum){try{double n=bossSettings.has(key)?bossSettings.get(key).getAsDouble():fallback;return Double.isFinite(n)&&n>=minimum&&n<=maximum?n:fallback;}catch(RuntimeException ex){return fallback;}}
  static double defaultChance(String id,int level){
