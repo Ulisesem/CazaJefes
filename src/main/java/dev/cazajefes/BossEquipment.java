@@ -64,6 +64,8 @@ final class BossEquipment {
   if(SkeletonCombat.archer(entity.getType()))equipment.setItemInMainHand(bow(boss),true);
   if(entity instanceof Drowned)equipment.setItemInMainHand(drownedTrident(boss),true);
   if(entity instanceof Pillager)equipment.setItemInMainHand(crossbow(boss),true);
+  if(entity instanceof Vindicator)equipment.setItemInMainHand(gear(Material.valueOf(material+"_AXE"),boss,true),true);
+  if(entity instanceof Raider raider){raider.setAggressive(true);raider.setCanJoinRaid(false);raider.setCelebrating(false);}
   maintainPiglin(entity,boss);
   for(EquipmentSlot slot:new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET,EquipmentSlot.HAND,EquipmentSlot.OFF_HAND})equipment.setDropChance(slot,0);entity.setCanPickupItems(false);
  }

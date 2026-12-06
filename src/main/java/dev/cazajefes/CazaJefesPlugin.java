@@ -81,6 +81,7 @@ public final class CazaJefesPlugin extends JavaPlugin {
       this.bossManager = new BossManager(this, this.itemKey, this.relicItems);
       this.getServer().getPluginManager().registerEvents(this.bossManager, this);
       this.getServer().getPluginManager().registerEvents(this.relicItems, this);
+      getServer().getPluginManager().registerEvents(new MinionLoot(stack->relicItems.customId(stack)!=null),this);
       this.tracker = new HuntTracker(this, this.bossManager, this.relicItems);
       this.getServer().getPluginManager().registerEvents(this.tracker, this);
       spawnpoints=new BossSpawnpoints(this);getServer().getPluginManager().registerEvents(spawnpoints,this);

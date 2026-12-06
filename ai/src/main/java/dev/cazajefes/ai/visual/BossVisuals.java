@@ -7,6 +7,7 @@ import org.bukkit.inventory.ItemStack;
 public interface BossVisuals {
     interface View extends AutoCloseable {
         void move(Location at);
+        default void impact(){}
         @Override void close();
     }
 
@@ -15,5 +16,6 @@ public interface BossVisuals {
     View projectile(Location origin);
     default View projectile(Location origin,Projectile kind){return projectile(origin);}
     View meteor(Location origin,ItemStack helmet);
+    default void swing(LivingEntity entity){entity.swingMainHand();}
     void explosion(Location center);
 }

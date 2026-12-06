@@ -54,11 +54,12 @@
     },
     "crossbowSupport": {
       "enabled": true,
-      "count": 6,
+      "count": 5,
       "cooldownTicks": 500,
       "firstDelayTicks": 100,
       "lifetimeTicks": 800,
-      "minimumPhase": 1
+      "minimumPhase": 1,
+      "populationRevision": 1
     },
     "difficulty": {
       "meleeDamageMultiplier": 1.25,
@@ -115,11 +116,12 @@
     },
     "minionSupport": {
       "enabled": true,
-      "count": 6,
+      "count": 5,
       "cooldownTicks": 500,
       "firstDelayTicks": 100,
       "lifetimeTicks": 800,
-      "minimumPhase": 1
+      "minimumPhase": 1,
+      "populationRevision": 1
     },
     "auraSpacing": {
       "bodyGap": 0.8
@@ -203,6 +205,8 @@
       "comboIntervalTicks": 10,
       "comboWindowTicks": 60,
       "comboBonus": 0.12
-    }
+    },
+    "pressureRevision": 1,
+    "basicRecoveryTicks": 1
   }
 }

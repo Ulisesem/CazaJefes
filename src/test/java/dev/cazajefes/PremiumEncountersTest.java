@@ -19,7 +19,7 @@ public class PremiumEncountersTest {
             var ranges = new java.util.HashSet<String>();
             for (var attack : profile.getAsJsonArray("attacks"))
                ranges.add(attack.getAsJsonObject().get("category").getAsString());
-            assertEquals(java.util.Set.of("SHORT_RANGE", "MID_RANGE", "LONG_RANGE"), ranges);
+            assertTrue(ranges.containsAll(java.util.Set.of("SHORT_RANGE", "MID_RANGE", "LONG_RANGE")));assertTrue(java.util.Set.of("SHORT_RANGE","MID_RANGE","LONG_RANGE","MIXED").containsAll(ranges));
          }
          assertEquals(BossCatalog.ids(), java.util.List.copyOf(originals.keySet()));
          assertTrue(originals.values().stream().allMatch(boss ->

@@ -44,7 +44,7 @@
     "attack.loading": "CHARGING",
     "attack.rocket": "Rift Bombardment",
     "attack.arrow": "Exile Tempest",
-    "attack.horde": "WATCH OUT · {boss} is summoning 6 minions",
+    "attack.horde": "WATCH OUT · {boss} is summoning {count} minions",
     "attack.hordeTag": "HORDE",
     "bestiary.category.MINI": "Minibosses",
     "bestiary.category.RARE": "Rare",

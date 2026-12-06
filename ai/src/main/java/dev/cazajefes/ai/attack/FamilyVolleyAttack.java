@@ -11,11 +11,18 @@ public final class FamilyVolleyAttack extends BossAttack {
     private final LinearProjectileAttack projectile;
     private final double area;
     private final boolean guided;
+    private final boolean special;private final double maxRange;
 
     public FamilyVolleyAttack(String id,String name,AttackCategory category,int weight,long cooldown,double radius,
                               double damage,int warning,Projectile kind,int salvos,int shots,int interval,
                               double speed,double area,boolean guided){
+        this(id,name,category,weight,cooldown,radius,damage,warning,kind,salvos,shots,interval,speed,area,guided,true,30);
+    }
+    public FamilyVolleyAttack(String id,String name,AttackCategory category,int weight,long cooldown,double radius,
+                              double damage,int warning,Projectile kind,int salvos,int shots,int interval,
+                              double speed,double area,boolean guided,boolean special,double maxRange){
         super(id,name,category,weight,cooldown,radius,damage,warning);
+        this.special=special;this.maxRange=maxRange;
         this.kind=kind;
         this.salvos=salvos;
         this.shots=shots;
@@ -25,8 +32,9 @@ public final class FamilyVolleyAttack extends BossAttack {
         projectile=new LinearProjectileAttack(id,name,category,weight,cooldown,radius,damage,warning,speed,45);
     }
 
+    @Override public boolean special(){return special;}
     @Override public boolean inRange(CustomBoss boss,Player target,double distance){
-        return distance<=30&&super.inRange(boss,target,distance);
+        return distance<=maxRange&&super.inRange(boss,target,distance);
     }
 
     @Override public AttackMotion execute(CustomBoss boss,Player target){
@@ -38,13 +46,13 @@ public final class FamilyVolleyAttack extends BossAttack {
                 if(fired<salvos&&tick++%interval==0){
                     fired++;
                     var origin=boss.origin();
-                    var facing=target.getLocation().toVector().subtract(origin.toVector()).setY(0);
-                    if(facing.lengthSquared()<.001)facing.setX(1);
-                    var side=facing.normalize().rotateAroundY(Math.PI/2);
+                    var hits=new java.util.HashSet<java.util.UUID>();
                     for(int i=0;i<shots;i++){
-                        var from=origin.clone().add(side.clone().multiply((i-(shots-1)*.5)*.27));
-                        active.add(projectile.launch(boss,target,from,kind,guided,area));
+                        double offset=i==0?0:Math.toRadians((i%2==1?-1:1)*((i+1)/2.0)*24.5/Math.max(1,shots/2.0));
+                        var flight=projectile.launch(boss,target,origin.clone(),kind,guided&&(shots<=8||kind!=Projectile.ARROW||i==0),area,offset,hits);
+                        if(!boss.trackProjectile(flight))active.add(flight);
                     }
+                    boss.environment().volleyShot(boss,kind,fired);
                 }
                 for(var iterator=active.iterator();iterator.hasNext();){
                     var flight=iterator.next();

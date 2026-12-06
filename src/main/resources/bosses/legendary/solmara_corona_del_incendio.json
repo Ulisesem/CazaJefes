@@ -32,7 +32,8 @@
       "escapeJumpHeight": 6,
       "slimeSlideInCaves": true,
       "slimeCaveSpeedMultiplier": 1.35,
-      "caveRoofScan": 12
+      "caveRoofScan": 12,
+      "flightHoverHeight": 2.5
     },
     "eggParticles": {
       "radius": 3,
@@ -54,11 +55,12 @@
     },
     "crossbowSupport": {
       "enabled": true,
-      "count": 6,
+      "count": 5,
       "cooldownTicks": 500,
       "firstDelayTicks": 100,
       "lifetimeTicks": 800,
-      "minimumPhase": 1
+      "minimumPhase": 1,
+      "populationRevision": 1
     },
     "difficulty": {
       "meleeDamageMultiplier": 1.18,
@@ -115,11 +117,12 @@
     },
     "minionSupport": {
       "enabled": true,
-      "count": 6,
+      "count": 5,
       "cooldownTicks": 500,
       "firstDelayTicks": 100,
       "lifetimeTicks": 800,
-      "minimumPhase": 1
+      "minimumPhase": 1,
+      "populationRevision": 1
     },
     "auraSpacing": {
       "bodyGap": 0.8
@@ -130,6 +133,9 @@
       "allowClearing": true,
       "compactFallback": true,
       "minimumScale": 0.25
+    },
+    "blazeCombat": {
+      "focusedRotation": true
     }
   },
   "ai": {
@@ -193,6 +199,46 @@
         "showerRadius": 20,
         "durationTicks": 200,
         "intervalTicks": 10
+      },
+      {
+        "id": "bola_de_fuego",
+        "name": "Brasa del Inferno",
+        "type": "FAMILY_VOLLEY",
+        "category": "MIXED",
+        "weight": 8,
+        "cooldownTicks": 18,
+        "warningTicks": 4,
+        "radius": 0.35,
+        "damage": 39.0,
+        "projectile": "SPELL",
+        "salvos": 1,
+        "shots": 1,
+        "intervalTicks": 6,
+        "speed": 1.4,
+        "area": 0,
+        "guided": false,
+        "special": false,
+        "maxRange": 40
+      },
+      {
+        "id": "rafaga_ignea",
+        "name": "Tríada del Inferno",
+        "type": "FAMILY_VOLLEY",
+        "category": "MIXED",
+        "weight": 8,
+        "cooldownTicks": 120,
+        "warningTicks": 18,
+        "radius": 0.35,
+        "damage": 51.0,
+        "projectile": "SPELL",
+        "salvos": 3,
+        "shots": 1,
+        "intervalTicks": 6,
+        "speed": 1.4,
+        "area": 0,
+        "guided": false,
+        "special": true,
+        "maxRange": 40
       }
     ],
     "melee": {
@@ -203,6 +249,16 @@
       "comboIntervalTicks": 10,
       "comboWindowTicks": 60,
       "comboBonus": 0.12
-    }
+    },
+    "basicRecoveryTicks": 1,
+    "specialRecoveryTicks": 30,
+    "tactics": {
+      "style": "RANGED",
+      "preferredMin": 5,
+      "preferredMax": 13,
+      "orbitSpeed": 0.45,
+      "mobileWindup": true
+    },
+    "pressureRevision": 1
   }
 }

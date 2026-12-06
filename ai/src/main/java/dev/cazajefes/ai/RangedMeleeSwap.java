@@ -53,6 +53,11 @@ public final class RangedMeleeSwap {
         }
     }
 
+    private final java.util.function.BiFunction<LivingEntity,String,ItemStack> meleeFactory,rangedFactory;
+    public RangedMeleeSwap(){this(null,null);}
+    RangedMeleeSwap(java.util.function.BiFunction<LivingEntity,String,ItemStack> meleeFactory,java.util.function.BiFunction<LivingEntity,String,ItemStack> rangedFactory){this.meleeFactory=meleeFactory;this.rangedFactory=rangedFactory;}
+    private ItemStack savedRanged,savedMelee;
+    public boolean meleeActive(){return config.enabled()&&currentMode==Mode.MELEE;}
     private Config config = DEFAULT;
     private Mode currentMode = Mode.RANGED; // starts in ranged mode
     private Mode lastModeCheck = Mode.RANGED;  // avoids flickering swaps
@@ -108,7 +113,7 @@ public final class RangedMeleeSwap {
         // Only swap if the mode actually changed
         if (desired != currentMode) {
             currentMode = desired;
-            performSwap(boss.body(), desired);
+            performSwap(boss.body(), desired);boss.environment().weaponChanged(boss);
         }
 
         return currentMode;
@@ -124,11 +129,13 @@ public final class RangedMeleeSwap {
 
         if (mode == Mode.MELEE) {
             // Switching to melee: put away ranged weapon, equip melee
-            ItemStack melee = createMeleeWeapon(entity, config.meleeWeapon());
+            savedRanged=mainHand.clone();
+            ItemStack melee=savedMelee==null?(meleeFactory==null?createMeleeWeapon(entity,config.meleeWeapon()):meleeFactory.apply(entity,config.meleeWeapon())):savedMelee.clone();
             equipment.setItemInMainHand(melee);
         } else {
             // Switching back to ranged: restore the ranged weapon
-            ItemStack ranged = createRangedWeapon(entity, config.rangedWeapon());
+            savedMelee=mainHand.clone();
+            ItemStack ranged=savedRanged==null?(rangedFactory==null?createRangedWeapon(entity,config.rangedWeapon()):rangedFactory.apply(entity,config.rangedWeapon())):savedRanged.clone();
             equipment.setItemInMainHand(ranged);
         }
     }
@@ -145,7 +152,7 @@ public final class RangedMeleeSwap {
         } else {
             material = detectDefaultMeleeMaterial(entity);
         }
-        return new ItemStack(material);
+        ItemStack weapon=new ItemStack(material);if(material.name().endsWith("_SWORD")||material.name().endsWith("_AXE")){weapon.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.SHARPNESS,10);weapon.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.UNBREAKING,10);}return weapon;
     }
 
     /** Create a ranged weapon, either from config or auto-detected from entity type. */
@@ -160,7 +167,7 @@ public final class RangedMeleeSwap {
         } else {
             material = detectDefaultRangedMaterial(entity);
         }
-        return new ItemStack(material);
+        ItemStack weapon=new ItemStack(material);if(material.name().endsWith("_SWORD")||material.name().endsWith("_AXE")){weapon.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.SHARPNESS,10);weapon.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.UNBREAKING,10);}return weapon;
     }
 
     /** Detect the default melee material based on entity type. */
@@ -192,6 +199,6 @@ public final class RangedMeleeSwap {
     /** Reset the swap state (e.g., when boss respawns or target changes). */
     public void reset() {
         currentMode = Mode.RANGED;
-        lastModeCheck = Mode.RANGED;
+        lastModeCheck = Mode.RANGED;savedMelee=null;savedRanged=null;
     }
 }

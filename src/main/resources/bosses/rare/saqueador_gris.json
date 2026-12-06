@@ -54,11 +54,12 @@
     },
     "crossbowSupport": {
       "enabled": true,
-      "count": 6,
+      "count": 5,
       "cooldownTicks": 500,
       "firstDelayTicks": 100,
       "lifetimeTicks": 800,
-      "minimumPhase": 1
+      "minimumPhase": 1,
+      "populationRevision": 1
     },
     "difficulty": {
       "meleeDamageMultiplier": 1.06,
@@ -115,11 +116,12 @@
     },
     "minionSupport": {
       "enabled": true,
-      "count": 6,
+      "count": 5,
       "cooldownTicks": 500,
       "firstDelayTicks": 100,
       "lifetimeTicks": 800,
-      "minimumPhase": 1
+      "minimumPhase": 1,
+      "populationRevision": 1
     },
     "auraSpacing": {
       "bodyGap": 0.8
@@ -130,6 +132,9 @@
       "allowClearing": true,
       "compactFallback": true,
       "minimumScale": 0.25
+    },
+    "crossbowCombat": {
+      "focusedRotation": true
     }
   },
   "ai": {
@@ -193,16 +198,86 @@
         "showerRadius": 20,
         "durationTicks": 200,
         "intervalTicks": 10
+      },
+      {
+        "id": "disparo_ballesta",
+        "name": "Disparo del Destierro",
+        "type": "FAMILY_VOLLEY",
+        "category": "MIXED",
+        "weight": 8,
+        "cooldownTicks": 16,
+        "warningTicks": 4,
+        "radius": 0.35,
+        "damage": 20.8,
+        "projectile": "ARROW",
+        "salvos": 1,
+        "shots": 1,
+        "intervalTicks": 5,
+        "speed": 3.2,
+        "area": 0,
+        "guided": true,
+        "special": false,
+        "maxRange": 48
+      },
+      {
+        "id": "andanada_del_saqueador",
+        "name": "Tempestad del Destierro",
+        "type": "FAMILY_VOLLEY",
+        "category": "MIXED",
+        "weight": 8,
+        "cooldownTicks": 240,
+        "warningTicks": 24,
+        "radius": 0.35,
+        "damage": 43.2,
+        "projectile": "ARROW",
+        "salvos": 6,
+        "shots": 30,
+        "intervalTicks": 5,
+        "speed": 3.2,
+        "area": 0,
+        "guided": true,
+        "special": true,
+        "maxRange": 48
+      },
+      {
+        "id": "bateria_de_cohetes",
+        "name": "Bombardeo de la Grieta",
+        "type": "FAMILY_VOLLEY",
+        "category": "MIXED",
+        "weight": 8,
+        "cooldownTicks": 300,
+        "warningTicks": 28,
+        "radius": 0.35,
+        "damage": 52.8,
+        "projectile": "FIREWORK",
+        "salvos": 6,
+        "shots": 1,
+        "intervalTicks": 7,
+        "speed": 3.2,
+        "area": 4,
+        "guided": true,
+        "special": true,
+        "maxRange": 48
       }
     ],
     "melee": {
-      "intervalTicks": 12,
+      "intervalTicks": 10,
       "warningTicks": 1,
       "duringMobileSpecials": true,
       "comboHits": 3,
       "comboIntervalTicks": 10,
       "comboWindowTicks": 60,
       "comboBonus": 0.12
-    }
+    },
+    "basicRecoveryTicks": 1,
+    "specialRecoveryTicks": 30,
+    "tactics": {
+      "style": "RANGED",
+      "preferredMin": 5,
+      "preferredMax": 14,
+      "orbitSpeed": 0.5,
+      "mobileWindup": true
+    },
+    "pressureRevision": 1
   }
 }

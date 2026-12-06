@@ -33,6 +33,7 @@ final class CustomEncounter implements BossEnvironment {
     private final Map<UUID,CaveSample> caveSamples=new HashMap<>();
     private record CaveSample(long tick,boolean covered){}
     private final Map<String,BossProfile> profiles=new HashMap<>();
+    private final Map<UUID,Boolean> nextRockets=new HashMap<>();
     private final Map<UUID,BossStages> stages=new HashMap<>();
 
     CustomEncounter(CazaJefesPlugin plugin){
@@ -60,7 +61,7 @@ final class CustomEncounter implements BossEnvironment {
         if(aquatic)return dev.cazajefes.ai.CombatStyle.AQUATIC;
         return switch(type){
             case EVOKER, ILLUSIONER, WITCH, GHAST, SHULKER -> dev.cazajefes.ai.CombatStyle.ARTILLERY;
-            case SKELETON, STRAY, BOGGED, PILLAGER, BLAZE, BREEZE -> dev.cazajefes.ai.CombatStyle.RANGED;
+            case SKELETON, STRAY, BOGGED, WITHER_SKELETON, PILLAGER, BLAZE, BREEZE -> dev.cazajefes.ai.CombatStyle.RANGED;
             case SPIDER, CAVE_SPIDER, FOX, BEE, VEX, PHANTOM, ENDERMAN -> dev.cazajefes.ai.CombatStyle.SKIRMISHER;
             default -> dev.cazajefes.ai.CombatStyle.BRAWLER;
         };
@@ -71,13 +72,15 @@ final class CustomEncounter implements BossEnvironment {
     void attach(LivingEntity body,BossCatalog.Definition definition){
         remove(body.getUniqueId());
         equip(body,definition);
+        if(body instanceof org.bukkit.entity.Mob mob)mob.setAggressive(true);
+        if(body instanceof org.bukkit.entity.Shulker shulker)shulker.setPeek(1);
         stages.put(body.getUniqueId(),new BossStages(body,definition,plugin.languages));
         loop.add(new KinematicBoss(body,profile(definition),this));
     }
 
     void remove(UUID uuid){
         loop.remove(uuid);
-        caveSamples.remove(uuid);
+        caveSamples.remove(uuid);nextRockets.remove(uuid);
         stages.remove(uuid);
         displacement.remove(uuid);
         caves.release(uuid);
@@ -108,8 +111,9 @@ final class CustomEncounter implements BossEnvironment {
         return true;
     }
 
-    void stop(){caveSamples.clear();loop.stop();stages.clear();displacement.clear();caves.stop();}
+    void stop(){nextRockets.clear();caveSamples.clear();loop.stop();stages.clear();displacement.clear();caves.stop();}
 
+    @Override public double flightHoverHeight(CustomBoss boss){var d=definition(boss);return boss.body().getType()==org.bukkit.entity.EntityType.BLAZE?BossTuning.number(d==null?new com.google.gson.JsonObject():BossTuning.section(d,"mobility"),"flightHoverHeight",2.5,.5,6):0;}
     @Override public double escapeJumpHeight(CustomBoss boss){var d=definition(boss);return d==null?6:BossTuning.number(BossTuning.section(d,"mobility"),"escapeJumpHeight",6,0,6);}
     @Override public double caveSlideSpeed(CustomBoss boss){var d=definition(boss);return d==null?1.35:BossTuning.number(BossTuning.section(d,"mobility"),"slimeCaveSpeedMultiplier",1.35,1,2);}
     @Override public boolean caveSliding(CustomBoss boss){
@@ -131,7 +135,14 @@ final class CustomEncounter implements BossEnvironment {
     @Override public double climbSpeed(CustomBoss boss){var d=definition(boss);return d==null?.35:BossTuning.number(BossTuning.section(d,"mobility"),"climbSpeed",.35,0,.6);}
     @Override public double climbRange(CustomBoss boss){var d=definition(boss);return d==null?6:BossTuning.number(BossTuning.section(d,"mobility"),"climbRange",6,0,12);}
     @Override public boolean waterWalking(CustomBoss boss){var d=definition(boss);return !boss.profile().aquatic()&&(d==null||BossTuning.flag(BossTuning.section(d,"mobility"),"waterWalking",true));}
+    @Override public void afterMove(CustomBoss boss){if(boss.body() instanceof org.bukkit.entity.Shulker shulker)dev.cazajefes.ai.visual.ShulkerPose.apply(shulker,plugin.species.defending(shulker));}
+    @Override public void weaponChanged(CustomBoss boss){dev.cazajefes.integration.PacketBridge.equipment(boss.body());}
     @Override public boolean weaponLocked(CustomBoss boss){return ThrownAxeHand.inUse(boss.body());}
+    @Override public java.util.List<String> preferredAttacks(CustomBoss boss){var d=definition(boss);if(d!=null&&SkeletonCombat.archer(d.entityType()))return boss.meleeMode()?java.util.List.of():java.util.List.of("lluvia_osea","disparo_esqueletico");if(d!=null&&d.entityType()==org.bukkit.entity.EntityType.RAVAGER)return java.util.List.of("embestida_devastadora");if(d!=null&&d.entityType()==org.bukkit.entity.EntityType.BLAZE)return java.util.List.of("rafaga_ignea","bola_de_fuego");if(d==null||!CrossbowCombatProfile.matches(d))return java.util.List.of();return nextRockets.getOrDefault(boss.body().getUniqueId(),false)?java.util.List.of("bateria_de_cohetes","andanada_del_saqueador","disparo_ballesta"):java.util.List.of("andanada_del_saqueador","bateria_de_cohetes","disparo_ballesta");}
+    @Override public boolean focusedRotation(CustomBoss boss){var d=definition(boss);return d!=null&&(SkeletonCombat.archer(d.entityType())&&BossTuning.flag(BossTuning.section(d,"skeletonCombat"),"focusedRotation",true)||CrossbowCombatProfile.matches(d)&&BossTuning.flag(BossTuning.section(d,"crossbowCombat"),"focusedRotation",true)||d.entityType()==org.bukkit.entity.EntityType.BLAZE&&BossTuning.flag(BossTuning.section(d,"blazeCombat"),"focusedRotation",true));}
+    @Override public void volleyShot(CustomBoss boss,BossVisuals.Projectile kind,int salvo){visuals.swing(boss.body());boss.body().getWorld().playSound(boss.body().getLocation(),kind==BossVisuals.Projectile.SPELL?org.bukkit.Sound.ENTITY_BLAZE_SHOOT:kind==BossVisuals.Projectile.FIREWORK?org.bukkit.Sound.ENTITY_FIREWORK_ROCKET_LAUNCH:org.bukkit.Sound.ITEM_CROSSBOW_SHOOT,.85f,kind==BossVisuals.Projectile.FIREWORK?.8f:1.05f);}
+    @Override public void chargeStep(CustomBoss boss,Location at){CosmeticFX.emit(org.bukkit.Particle.DUST,at.clone().add(0,.25,0),8,.7,.2,.7,0,new org.bukkit.Particle.DustOptions(org.bukkit.Color.fromRGB(140,105,65),.8f));}
+    @Override public void projectileImpact(CustomBoss boss,Location at,BossVisuals.Projectile kind){if(kind!=BossVisuals.Projectile.FIREWORK)return;CosmeticFX.emit(org.bukkit.Particle.FIREWORK,at,28,.65,.65,.65,.12);CosmeticFX.emit(org.bukkit.Particle.EXPLOSION,at,1,0,0,0,0);at.getWorld().playSound(at,org.bukkit.Sound.ENTITY_FIREWORK_ROCKET_BLAST,1,.9f);}
     @Override public Player acquire(CustomBoss boss){
         double range=boss.profile().detectionRange();
         if(boss.profile().aquatic()&&boss.body().isInWater()){
@@ -145,11 +156,11 @@ final class CustomEncounter implements BossEnvironment {
         double range=boss.profile().detectionRange();
         return player!=null&&CombatGuard.eligible(player)&&player.getWorld()==boss.body().getWorld()
             &&player.getLocation().distanceSquared(boss.body().getLocation())<=range*range
-            &&ArenaBoundary.allows(boss.body(),player.getLocation());
+            &&ArenaBoundary.allows(boss.body(),player.getLocation())&&PvpRelations.allowsAt(player.getLocation());
     }
 
     @Override public boolean mayMove(CustomBoss boss,Location destination){
-        return destination.getWorld()==boss.body().getWorld()&&destination.getWorld().getWorldBorder().isInside(destination)
+        return destination.getWorld()==boss.body().getWorld()&&destination.getWorld().getWorldBorder().isInside(destination)&&PvpRelations.allowsAt(destination)
             &&ArenaBoundary.allows(boss.body(),destination);
     }
 
@@ -158,7 +169,7 @@ final class CustomEncounter implements BossEnvironment {
         return victim.isValid()&&!victim.isDead()&&!victim.isInvulnerable()&&victim!=boss.body()
             &&!BossIntegrity.boss(victim)&&!data.has(new NamespacedKey("cazajefes","boss_minion"),PersistentDataType.BYTE)
             &&!data.has(new NamespacedKey("cazajefes","death_visual"),PersistentDataType.BYTE)
-            &&(!(victim instanceof Player player)||CombatGuard.eligible(player))
+            &&(!(victim instanceof Player player)||CombatGuard.eligible(player)&&PvpRelations.allowsAt(player.getLocation()))
             &&ArenaBoundary.allows(boss.body(),victim.getLocation());
     }
 
@@ -203,6 +214,9 @@ final class CustomEncounter implements BossEnvironment {
     }
 
     @Override public void release(CustomBoss boss,BossAttack attack){
+        if(attack.id().equals("embestida_devastadora"))boss.body().getWorld().playSound(boss.body().getLocation(),org.bukkit.Sound.ENTITY_RAVAGER_ROAR,1.3f,.8f);
+        if(attack.id().equals("andanada_del_saqueador"))nextRockets.put(boss.body().getUniqueId(),true);
+        if(attack.id().equals("bateria_de_cohetes"))nextRockets.put(boss.body().getUniqueId(),false);
         var at=boss.body().getLocation();
         if(attack.special()){
             effect(boss,attack,"release",BossParticles.Shape.BEAM,at,
@@ -215,6 +229,7 @@ final class CustomEncounter implements BossEnvironment {
     }
 
     @Override public void impact(CustomBoss boss,BossAttack attack,Location at){
+        if(attack.id().equals("embestida_devastadora"))at.getWorld().playSound(at,org.bukkit.Sound.ENTITY_RAVAGER_ATTACK,1.2f,.7f);
         if(attack.id().equals("marea_de_arrastre")){
             CosmeticFX.emit(org.bukkit.Particle.BUBBLE_POP,at.clone().add(0,.5,0),30,2,.5,2,.12);
             at.getWorld().playSound(at,org.bukkit.Sound.ITEM_TRIDENT_RIPTIDE_2,1,.75f);
@@ -222,7 +237,7 @@ final class CustomEncounter implements BossEnvironment {
         if(attack.special())effect(boss,attack,"impact",BossParticles.Shape.PULSE,at,
             Math.max(1,attack.radius()),1.1,false);
         else{
-            boss.body().swingMainHand();
+            visuals.swing(boss.body());
             CosmeticFX.emit(org.bukkit.Particle.CRIT,at.clone().add(0,.7,0),4,.2,.3,.2,.02);
             at.getWorld().playSound(at,org.bukkit.Sound.ENTITY_PLAYER_ATTACK_STRONG,.4f,1.15f);
         }
@@ -301,6 +316,11 @@ final class CustomEncounter implements BossEnvironment {
     @Override public int phase(CustomBoss boss){return BossStages.phase(boss.body());}
 
     @Override public void projectileHit(CustomBoss boss,LivingEntity target,BossVisuals.Projectile kind){
+        if(kind==BossVisuals.Projectile.SPELL&&boss.body().getType()==org.bukkit.entity.EntityType.BLAZE&&mayHit(boss,target)){
+            var fire=new org.bukkit.event.entity.EntityCombustByEntityEvent(boss.body(),target,3f);
+            if(fire.callEvent()&&!target.isDead())target.setFireTicks(Math.max(target.getFireTicks(),(int)(fire.getDuration()*20)));
+            CosmeticFX.emit(org.bukkit.Particle.FLAME,target.getLocation().add(0,.7,0),8,.2,.3,.2,.015);return;
+        }
         if(kind==BossVisuals.Projectile.TRIDENT){
             BossEffects.applyFrom(boss.body(),target,BossEffects.effect(org.bukkit.potion.PotionEffectType.SLOWNESS,100,1));
             CosmeticFX.emit(org.bukkit.Particle.SPLASH,target.getLocation().add(0,1,0),20,.35,.55,.35,.12);

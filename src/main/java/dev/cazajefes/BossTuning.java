@@ -14,6 +14,9 @@ final class BossTuning {
   if(!document.has("combat")){document.add("combat",new JsonObject());changed=true;}
   if(!document.get("combat").isJsonObject())return changed;
   var combat=document.getAsJsonObject("combat");
+  for(String section:java.util.List.of("minionSupport","crossbowSupport"))if(combat.has(section)&&combat.get(section).isJsonObject()){
+   var horde=combat.getAsJsonObject(section);if(number(horde,"populationRevision",0,0,10)<1){horde.addProperty("count",5);horde.addProperty("populationRevision",1);changed=true;}
+  }
   changed|=merge(combat,"mobility",mobilityDefaults());
   changed|=merge(combat,"auraSpacing",AuraSpacing.defaults());
   changed|=merge(combat,"hatching",HatchSettings.defaults());
@@ -38,11 +41,33 @@ final class BossTuning {
       if(document.has("mini"))mini=document.get("mini").getAsBoolean();
       if(document.has("entity"))entity=org.bukkit.entity.EntityType.valueOf(document.get("entity").getAsString());
   }catch(RuntimeException invalid){/* Catalog validation handles malformed identities. */}
+  if(entity==org.bukkit.entity.EntityType.RAVAGER){var excavation=combat.getAsJsonObject("excavation");if(number(excavation,"ramRevision",0,0,10)<1){excavation.addProperty("onlyInCaves",false);excavation.addProperty("ramRevision",1);changed=true;}}
+  if(entity==org.bukkit.entity.EntityType.SHULKER)changed|=merge(combat,"shulkerShell",ShulkerShellSettings.defaults());
   if(entity==org.bukkit.entity.EntityType.ARMADILLO)changed|=merge(combat,"armadilloShell",ArmadilloShellSettings.defaults());
   changed|=merge(combat,"difficulty",BossDifficulty.defaults(tier,mini));
   changed|=merge(combat,"specialWeaponLoot",SpecialWeaponLoot.defaults(entity,tier,mini));
   if(!document.has("ai")){document.add("ai",new JsonObject());changed=true;}
-  if(document.get("ai").isJsonObject())changed|=merge(document.getAsJsonObject("ai"),"melee",BossDifficulty.meleeDefaults(tier,mini));
+  if(document.get("ai").isJsonObject()){
+   var ai=document.getAsJsonObject("ai");changed|=merge(ai,"melee",BossDifficulty.meleeDefaults(tier,mini));
+   if(number(ai,"pressureRevision",0,0,10)<1){var melee=ai.getAsJsonObject("melee");melee.addProperty("intervalTicks",10);melee.addProperty("warningTicks",1);melee.addProperty("duringMobileSpecials",true);melee.addProperty("comboIntervalTicks",10);ai.addProperty("basicRecoveryTicks",1);ai.addProperty("pressureRevision",1);changed=true;}
+   if(SkeletonCombat.archer(entity)){
+    var settings=new JsonObject();settings.addProperty("focusedRotation",true);changed|=merge(combat,"skeletonCombat",settings);
+    var skeleton=combat.getAsJsonObject("skeletonCombat");if(number(skeleton,"revision",0,0,10)<1){ai.add("rangedMeleeSwap",SkeletonCombatProfile.swap());skeleton.addProperty("revision",1);changed=true;}
+    int previous=ai.has("attacks")?ai.getAsJsonArray("attacks").size():0;SkeletonCombatProfile.complete(ai,number(document,"damage",tier.damage,1,500));changed|=ai.getAsJsonArray("attacks").size()!=previous;
+   }
+   if(entity==org.bukkit.entity.EntityType.BLAZE){
+    var settings=new JsonObject();settings.addProperty("focusedRotation",true);changed|=merge(combat,"blazeCombat",settings);
+    var flying=new JsonObject();flying.addProperty("flightHoverHeight",2.5);changed|=merge(combat,"mobility",flying);
+    int previous=ai.has("attacks")?ai.getAsJsonArray("attacks").size():0;BlazeCombatProfile.complete(ai,number(document,"damage",tier.damage,1,500));changed|=ai.getAsJsonArray("attacks").size()!=previous;
+   }
+   if(entity==org.bukkit.entity.EntityType.PILLAGER){
+    var settings=new JsonObject();settings.addProperty("focusedRotation",true);changed|=merge(combat,"crossbowCombat",settings);
+    int previous=ai.has("attacks")?ai.getAsJsonArray("attacks").size():0;
+    CrossbowCombatProfile.complete(ai,number(document,"damage",tier.damage,1,500));changed|=ai.getAsJsonArray("attacks").size()!=previous;
+    if(!ai.has("basicRecoveryTicks")){ai.addProperty("basicRecoveryTicks",2);changed=true;}
+    if(!ai.has("specialRecoveryTicks")){ai.addProperty("specialRecoveryTicks",30);changed=true;}
+   }
+  }
   return changed;
  }
  static boolean merge(JsonObject parent,String name,JsonObject defaults){

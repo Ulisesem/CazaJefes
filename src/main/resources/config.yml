@@ -100,3 +100,7 @@ books:
 items:
   tribute-fragment-material: PRISMARINE_SHARD
   resonant-chitin-material: TURTLE_SCUTE
+
+# La navegación sigue siendo exclusiva de huevos; el combate conserva la scoreboard.
+tracker:
+  active-boss-radius: 64

@@ -44,7 +44,7 @@
     "attack.loading": "CARREGANDO",
     "attack.rocket": "Bombardeio da Fenda",
     "attack.arrow": "Tempestade do Exílio",
-    "attack.horde": "CUIDADO · {boss} invoca 6 lacaios",
+    "attack.horde": "CUIDADO · {boss} invoca {count} lacaios",
     "attack.hordeTag": "HORDA",
     "bestiary.category.MINI": "Minichefes",
     "bestiary.category.RARE": "Raros",

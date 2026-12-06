@@ -55,7 +55,7 @@ public class AxeAndSupportRulesTest {
 
     @Test public void supportCadenceAndCountsAreIndependentPerBossSettings() {
         var defaults=SupportHordeSettings.read(new JsonObject());
-        assertEquals(6,defaults.count());
+        assertEquals(5,defaults.count());
         assertEquals(500,defaults.cooldownTicks());
         assertEquals(100,defaults.firstDelayTicks());
         var json=new JsonObject();

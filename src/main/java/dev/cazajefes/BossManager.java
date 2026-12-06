@@ -264,12 +264,14 @@ public final class BossManager implements Listener {
             double currentScale=hatchScale==null?1:hatchScale.getValue();
             double baseWidth=Math.max(hatchBounds.getWidthX(),hatchBounds.getWidthZ())/Math.max(.01,hatchInitialScale);
             double baseHeight=hatchBounds.getHeight()/Math.max(.01,hatchInitialScale);
-            var sizes=HatchAdaptation.choices(currentScale,baseWidth,baseHeight,BossTuning.number(hatchConfig,"minimumScale",.25,.25,2),
+            if(var5 instanceof org.bukkit.entity.Shulker)baseHeight=Math.max(2,baseHeight);
+            final double openingHeight=baseHeight;
+            var sizes=HatchAdaptation.choices(currentScale,baseWidth,openingHeight,BossTuning.number(hatchConfig,"minimumScale",.25,.25,2),
                 hatchScale!=null&&var4.custom().options().compactBody()&&BossTuning.flag(hatchConfig,"compactFallback",true));
             var rejected=new java.util.LinkedHashSet<String>();
             final LivingEntity openingBoss=var5;
             boolean opened=HatchAdaptation.open(sizes,scale->{if(hatchScale!=null)hatchScale.setBaseValue(scale);},
-                scale->HatchSpace.clear(openingBoss,baseWidth*scale,baseHeight*scale,((CazaJefesPlugin)plugin).terrain,hatchConfig,rejected));
+                scale->HatchSpace.clear(openingBoss,baseWidth*scale,openingHeight*scale,((CazaJefesPlugin)plugin).terrain,hatchConfig,rejected));
             if(!opened){plugin.getLogger().warning("[Apertura "+plugin.getPluginMeta().getVersion()+"] "+var4.id()+" en "+var2.getWorld().getName()+" "+var2.getBlockX()+","+var2.getBlockY()+","+var2.getBlockZ()+" · escalas="+sizes+" · restricciones="+rejected);var5.remove();return null;}
          }
          fitBossBody(var5,var4);
@@ -1123,7 +1125,7 @@ public final class BossManager implements Listener {
       }
 
       private long lastHorde;
-      private void hordeWarning(){long now=System.currentTimeMillis();if(now-lastHorde<2000)return;lastHorde=now;for(Player player:boss.getWorld().getPlayers())if(CombatGuard.eligible(player)&&player.getLocation().distanceSquared(boss.getLocation())<=1024)BossWarnings.send(player,Component.text("⚠ "+((CazaJefesPlugin)plugin).languages.text(player,"attack.horde","CUIDADO · 6 súbditos de {boss}").replace("{boss}",((CazaJefesPlugin)plugin).languages.boss(player,definition,"name")),net.kyori.adventure.text.format.NamedTextColor.GOLD).decorate(TextDecoration.BOLD));}
+      private void hordeWarning(){long now=System.currentTimeMillis();if(now-lastHorde<2000)return;lastHorde=now;for(Player player:boss.getWorld().getPlayers())if(CombatGuard.eligible(player)&&player.getLocation().distanceSquared(boss.getLocation())<=1024)BossWarnings.send(player,Component.text("⚠ "+HordeMessages.render(((CazaJefesPlugin)plugin).languages.text(player,"attack.horde","CUIDADO · {count} súbditos de {boss}"),((CazaJefesPlugin)plugin).languages.boss(player,definition,"name"),SupportHordeSettings.of(definition).count()),net.kyori.adventure.text.format.NamedTextColor.GOLD).decorate(TextDecoration.BOLD));}
       private void summonMinions(Player player){
          if(AquaticCombat.aquatic(definition.entityType())||definition.entityType()==EntityType.SLIME||definition.entityType()==EntityType.MAGMA_CUBE){horde(player,new EntityType[]{definition.entityType()},"generic");return;}
          if(SpellVisuals.mage(definition.entityType())){horde(player,new EntityType[]{EntityType.EVOKER},"healer");return;}

@@ -16,6 +16,10 @@ final class BossFamilyAttacks {
         var attacks=config.has("attacks")?config.getAsJsonArray("attacks")
             :BossProfile.defaults(boss.custom().damage(),aquatic).getAsJsonArray("attacks");
         var magnet=spec("magnetismo","Magnetismo","MAGNETISM",0);magnet.addProperty("radius",30);magnet.addProperty("cooldownTicks",400);magnet.addProperty("warningTicks",40);magnet.addProperty("weight",10);add(attacks,magnet);config.add("attacks",attacks);
+        if(SkeletonCombat.archer(boss.entityType()))SkeletonCombatProfile.complete(config,boss.custom().damage());
+        if(boss.entityType()==org.bukkit.entity.EntityType.RAVAGER){var ram=spec("embestida_devastadora","Ariete de la Ruina","RAVAGER_CHARGE",boss.custom().damage()*1.35);ram.addProperty("cooldownTicks",160);ram.addProperty("warningTicks",20);ram.addProperty("radius",1.25);ram.addProperty("speed",.75);ram.addProperty("durationTicks",24);add(attacks,ram);}
+        if(boss.entityType()==org.bukkit.entity.EntityType.BLAZE)BlazeCombatProfile.complete(config,boss.custom().damage());
+        if(CrossbowCombatProfile.matches(boss))CrossbowCombatProfile.complete(config,boss.custom().damage());
         if(!boss.custom().options().legacyAttacks())return config;
         if(attacks.isEmpty())return config;
         double damage=boss.custom().damage();

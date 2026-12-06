@@ -12,7 +12,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.*;
 final class SkeletonCombat implements Listener {
  static final NamespacedKey ARROW=new NamespacedKey("cazajefes","skeleton_arrow");
- static boolean archer(EntityType type){return type==EntityType.SKELETON||type==EntityType.STRAY||type==EntityType.BOGGED;}
+ static boolean archer(EntityType type){return type==EntityType.SKELETON||type==EntityType.STRAY||type==EntityType.BOGGED||type==EntityType.WITHER_SKELETON;}
  static boolean shot(Entity entity){return entity.getPersistentDataContainer().has(ARROW,PersistentDataType.BYTE);}
  private static final class Unit {LivingEntity boss;BossCatalog.Definition definition;long nextShot,nextSpecial,release;UUID focus;Unit(LivingEntity b,BossCatalog.Definition d){boss=b;definition=d;nextSpecial=System.currentTimeMillis()+15000;}}
  private record Shot(Arrow arrow,UUID boss,UUID target,double damage,long end){}

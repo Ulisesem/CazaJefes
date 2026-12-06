@@ -52,10 +52,12 @@ public record BossProfile(double speed,double gravity,double detectionRange,int 
                 double radius=number(row,"radius",2,0,60);
                 double damage=number(row,"damage",Math.min(baseDamage,500),0,500);
                 entries.add(switch(text(row,"type","")){
+                    case "RAVAGER_CHARGE" -> new dev.cazajefes.ai.attack.RavagerChargeAttack(id,name,weight,cooldown,radius,damage,warn,number(row,"speed",.75,.2,1.2),integer(row,"durationTicks",24,8,40));
                     case "FAMILY_VOLLEY" -> new dev.cazajefes.ai.attack.FamilyVolleyAttack(id,name,category,weight,cooldown,
                         radius,damage,warn,dev.cazajefes.ai.visual.BossVisuals.Projectile.valueOf(text(row,"projectile","ARROW")),
-                        integer(row,"salvos",3,1,9),integer(row,"shots",3,1,8),integer(row,"intervalTicks",8,3,40),
-                        number(row,"speed",1.6,.1,4),number(row,"area",0,0,8),row.has("guided")&&row.get("guided").getAsBoolean());
+                        integer(row,"salvos",3,1,9),integer(row,"shots",3,1,32),integer(row,"intervalTicks",8,3,40),
+                        number(row,"speed",1.6,.1,4),number(row,"area",0,0,8),row.has("guided")&&row.get("guided").getAsBoolean(),
+                        !row.has("special")||row.get("special").getAsBoolean(),number(row,"maxRange",30,3,60));
                     case "LIGHTNING_CHAIN" -> new dev.cazajefes.ai.attack.LightningChainAttack(id,name,category,weight,cooldown,
                         radius,damage,warn,integer(row,"strikes",6,1,9),integer(row,"intervalTicks",20,5,60),integer(row,"minimumPhase",1,1,3));
                     case "MAGNETISM" -> new dev.cazajefes.ai.attack.MagnetismAttack(id,name,weight,cooldown,radius,warn);

@@ -30,6 +30,7 @@ public final class HuntTracker implements Listener {
    private final Map<UUID,Long> nextArrow=new HashMap<>();
    private final Map<UUID,Long> nextClick=new HashMap<>();
    private final Map<UUID,String> signal=new HashMap<>();
+   private final Map<UUID,UUID> activeTargets=new HashMap<>();
    private final Map<UUID,Location> compassTargets=new HashMap<>();
 
    public HuntTracker(JavaPlugin var1, BossManager var2, RelicItems var3) {
@@ -41,28 +42,25 @@ public final class HuntTracker implements Listener {
 
    static List<BossManager.TrackedEncounter> eggTargets(List<BossManager.TrackedEncounter> all){return all.stream().filter(BossManager.TrackedEncounter::egg).toList();}
    private void update() {
-      List<BossManager.TrackedEncounter> var1 = eggTargets(this.bosses.trackedEncounters());
-
-      for (Player var3 : Bukkit.getOnlinePlayers()) {
-         if (!this.hasCompass(var3)) {
-            this.restore(var3);
-         } else {
-            BossManager.TrackedEncounter var4 = var1.stream()
-               .filter(var1x -> var1x.location().getWorld().equals(var3.getWorld()))
-               .min((var1x, var2) -> Double.compare(var1x.location().distanceSquared(var3.getLocation()), var2.location().distanceSquared(var3.getLocation())))
-               .orElse(null);
-            if (var4 == null) {
-               clearTracking(var3,false);
-               announceSignal(var3,"none:"+var3.getWorld().getUID(),"✦ Brújula · No hay huevos de bosses activos por el momento en este mundo.");
-
-            } else {
-               announceSignal(var3,var4.id().toString(),"✦ Brújula · "+(var4.egg()?"Huevo detectado: ":"Boss detectado: ")+var4.name());
-               Location var5 = var4.location().clone();
-               compassTargets.putIfAbsent(var3.getUniqueId(),var3.getCompassTarget().clone());var3.setCompassTarget(var5);
-               var5.add(0.5, 0.8, 0.5);
-               this.drawTrail(var3, var5);
-               this.showTarget(var3, var4, var5);
-            }
+      var encounters=bosses.trackedEncounters();
+      double radius=Math.clamp(plugin.getConfig().getDouble("tracker.active-boss-radius",64),16,96);
+      for(Player player:Bukkit.getOnlinePlayers()){
+         boolean compass=hasCompass(player);
+         var selected=HuntDisplay.select(encounters,player.getLocation(),activeTargets.get(player.getUniqueId()),compass,radius);
+         if(selected==null){
+            clearTracking(player,!compass);
+            if(compass)announceSignal(player,"none:"+player.getWorld().getUID(),"✦ Brújula · No hay huevos de bosses activos por el momento en este mundo.");
+         }else if(!HuntDisplay.navigates(selected)){
+            stopNavigation(player);
+            activeTargets.put(player.getUniqueId(),selected.id());
+            signal.put(player.getUniqueId(),"active:"+selected.id());
+            showTarget(player,selected,selected.location());
+         }else{
+            activeTargets.remove(player.getUniqueId());
+            announceSignal(player,selected.id().toString(),"✦ Brújula · Huevo detectado: "+selected.name());
+            Location target=selected.location().clone();
+            compassTargets.putIfAbsent(player.getUniqueId(),player.getCompassTarget().clone());player.setCompassTarget(target);
+            target.add(.5,.8,.5);drawTrail(player,target);showTarget(player,selected,target);
          }
       }
    }
@@ -84,7 +82,7 @@ public final class HuntTracker implements Listener {
       if((event.getAction()!=org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK&&event.getAction()!=org.bukkit.event.block.Action.RIGHT_CLICK_AIR)||!items.isTracker(event.getItem()))return;
       event.setCancelled(true);Player player=event.getPlayer();long now=System.currentTimeMillis();if(now<nextClick.getOrDefault(player.getUniqueId(),0L))return;nextClick.put(player.getUniqueId(),now+1000);
       var nearest=eggTargets(bosses.trackedEncounters()).stream().filter(e->e.location().getWorld().equals(player.getWorld())).min(java.util.Comparator.comparingDouble(e->e.location().distanceSquared(player.getLocation()))).orElse(null);
-      if(nearest==null){clearTracking(player,false);signal.put(player.getUniqueId(),"none:"+player.getWorld().getUID());player.sendMessage(Component.text("✦ Brújula · No hay huevos de bosses activos por el momento en este mundo.",NamedTextColor.GREEN).decorate(net.kyori.adventure.text.format.TextDecoration.BOLD));}
+      if(nearest==null){update();signal.put(player.getUniqueId(),"none:"+player.getWorld().getUID());player.sendMessage(Component.text("✦ Brújula · No hay huevos de bosses activos por el momento en este mundo.",NamedTextColor.GREEN).decorate(net.kyori.adventure.text.format.TextDecoration.BOLD));}
       else{signal.remove(player.getUniqueId());update();}
    }
 
@@ -100,7 +98,7 @@ public final class HuntTracker implements Listener {
          "§8────────────"
       );
       this.setLines(var4, var5);
-      if(!BossWarnings.active(var1))var1.sendActionBar(Component.text("➜ " + var2.name()+" · "+(int)var1.getLocation().distance(var3)+" m", NamedTextColor.AQUA));
+      if(!BossWarnings.active(var1))var1.sendActionBar(Component.text(var2.egg()?"➜ "+var2.name()+" · "+(int)var1.getLocation().distance(var3)+" m":"Combate activo · "+var2.name(),NamedTextColor.AQUA));
    }
 
    private void showNoSignal(Player var1) {
@@ -122,6 +120,7 @@ public final class HuntTracker implements Listener {
    }
 
    private void setLines(HuntTracker.Session var1, List<String> var2) {
+      if(var1.lines.equals(var2))return;var1.lines=List.copyOf(var2);
       for (String var4 : var1.board.getEntries()) {
          var1.board.resetScores(var4);
       }
@@ -141,9 +140,10 @@ public final class HuntTracker implements Listener {
       }
    }
 
+   private void stopNavigation(Player player){nextArrow.remove(player.getUniqueId());Location previous=compassTargets.remove(player.getUniqueId());if(previous!=null)player.setCompassTarget(previous.getWorld().equals(player.getWorld())?previous:player.getWorld().getSpawnLocation());}
    private void restore(Player var1){clearTracking(var1,true);}
    private void clearTracking(Player var1,boolean resetSignal) {
-      if(resetSignal)signal.remove(var1.getUniqueId());nextArrow.remove(var1.getUniqueId());Location previous=compassTargets.remove(var1.getUniqueId());if(previous!=null)var1.setCompassTarget(previous.getWorld().equals(var1.getWorld())?previous:var1.getWorld().getSpawnLocation());
+      if(resetSignal)signal.remove(var1.getUniqueId());activeTargets.remove(var1.getUniqueId());stopNavigation(var1);
       HuntTracker.Session var2 = this.sessions.remove(var1.getUniqueId());
       if (var2 != null && var1.getScoreboard() == var2.board) {
          var1.setScoreboard(var2.previous);
@@ -152,7 +152,7 @@ public final class HuntTracker implements Listener {
 
    @EventHandler
    public void onQuit(PlayerQuitEvent var1) {
-      nextClick.remove(var1.getPlayer().getUniqueId());this.sessions.remove(var1.getPlayer().getUniqueId());compassTargets.remove(var1.getPlayer().getUniqueId());nextArrow.remove(var1.getPlayer().getUniqueId());signal.remove(var1.getPlayer().getUniqueId());
+      activeTargets.remove(var1.getPlayer().getUniqueId());nextClick.remove(var1.getPlayer().getUniqueId());this.sessions.remove(var1.getPlayer().getUniqueId());compassTargets.remove(var1.getPlayer().getUniqueId());nextArrow.remove(var1.getPlayer().getUniqueId());signal.remove(var1.getPlayer().getUniqueId());
    }
 
    @EventHandler
@@ -167,9 +167,8 @@ public final class HuntTracker implements Listener {
          this.restore(var2);
       }
 
-      this.sessions.clear();nextClick.clear();nextArrow.clear();signal.clear();
+      this.sessions.clear();activeTargets.clear();nextClick.clear();nextArrow.clear();signal.clear();
    }
 
-   private record Session(Scoreboard previous, Scoreboard board, Objective objective) {
-   }
+   private static final class Session {final Scoreboard previous,board;final Objective objective;List<String> lines=List.of();Session(Scoreboard previous,Scoreboard board,Objective objective){this.previous=previous;this.board=board;this.objective=objective;}}
 }

@@ -33,6 +33,7 @@ public final class KinematicBoss extends AbstractCustomBoss {
         magnetism.configure(profile.magnetism());
     }
 
+    @Override public boolean meleeMode(){return weaponSwap.meleeActive();}
     public void push(Vector velocity){
         impulse=velocity.clone();
         impulseTicks=-1;
@@ -70,6 +71,7 @@ public final class KinematicBoss extends AbstractCustomBoss {
         }else impulse.setY(Math.max(-.9,impulse.getY()-.15));
     }
 
+    @Override protected void prepareCombat(Player target){weaponSwap.evaluate(this,target);}
     @Override protected void move(Player target,boolean approach){
         if(body().getVelocity().lengthSquared()>.0001)body().setVelocity(new Vector());
         if(impulse!=null){applyImpulse();return;}
@@ -82,19 +84,20 @@ public final class KinematicBoss extends AbstractCustomBoss {
         Double surface=!flying&&!profile().aquatic()&&environment().waterWalking(this)?WaterSurface.level(origin):null;
         if(surface!=null&&Math.abs(origin.getY()-surface)<.15&&fall<=0)grounded=true;
         if(jumpWait>0)jumpWait--;if(hopWait>0)hopWait--;if(pursuitTicks>0)pursuitTicks--;
-        if(target!=null&&approach)weaponSwap.evaluate(this,target);magnetism.tick();
+        magnetism.tick();
         Vector direction=target==null?new Vector():target.getEyeLocation().toVector().subtract(body().getEyeLocation().toVector());
         Vector horizontal=direction.clone().setY(0);double distance=horizontal.length();
         if(!approach||distance<.01)horizontal.zero();else{
             horizontal.normalize().multiply(Math.min(distance,profile().speed()*environment().movementSpeed(this)));
-            var decision=profile().tactics().move(distance,pursuitTicks==0&&environment().canSee(this,target));
+            var decision=weaponSwap.meleeActive()?CombatStyle.Tactics.Move.APPROACH:profile().tactics().move(distance,pursuitTicks==0&&environment().canSee(this,target));
+            if(weaponSwap.meleeActive()&&distance<Math.max(1.2,body().getWidth()*.5+.3))horizontal.zero();
             if(decision==CombatStyle.Tactics.Move.RETREAT){horizontal.multiply(-1);retreatRunTicks++;}
             else{retreatRunTicks=0;if(decision==CombatStyle.Tactics.Move.ORBIT)horizontal.rotateAroundY(strafe*Math.PI/2).multiply(profile().tactics().orbit());}
         }
         if(sliding)horizontal.multiply(environment().caveSlideSpeed(this));
         double gravity=Math.max(.02,profile().gravity());
         if(swimming)fall=approach?Math.clamp(direction.getY()*.12,-.25,.25):0;
-        else if(flying)fall=approach?Math.clamp(direction.getY()*.12,-.35,.35):0;
+        else if(flying)fall=target!=null&&(approach||environment().flightHoverHeight(this)>0)?Math.clamp((direction.getY()+environment().flightHoverHeight(this))*.12,-.25,.25):0;
         else{
             fall=grounded?0:Math.max(-.9,fall-gravity);
             boolean canPursue=target!=null&&(!target.isFlying()||environment().pursueFlyingPlayers(this));
@@ -144,7 +147,7 @@ public final class KinematicBoss extends AbstractCustomBoss {
                 break;
             }
         }
-        if(direction.lengthSquared()>.001){Vector facing=retreatRunTicks>0?direction.clone().multiply(-1):direction;next.setDirection(facing);}
+        if(direction.lengthSquared()>.001){next.setDirection(direction);}
         if(next.distanceSquared(origin)>.000001){body().teleport(next);body().setVelocity(new Vector());}
         else if(Math.abs(next.getYaw()-origin.getYaw())>1||Math.abs(next.getPitch()-origin.getPitch())>1)body().setRotation(next.getYaw(),next.getPitch());
     }

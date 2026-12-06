@@ -10,7 +10,7 @@ record BossDifficulty(double meleeDamageMultiplier,double specialDamageMultiplie
     private static final NamespacedKey TYPE=new NamespacedKey("cazajefes","boss_type");
     private static final double[] MELEE={1,1.06,1.12,1.18,1.25,1.33};
     private static final double[] SPECIAL={1,1.05,1.10,1.15,1.20,1.25};
-    private static final int[] INTERVAL={12,12,11,10,10,10};
+    private static final int[] INTERVAL={10,10,10,10,10,10};
 
     static BossDifficulty of(BossCatalog.Definition boss) {
         int rank=rank(boss.tier(),boss.mini());

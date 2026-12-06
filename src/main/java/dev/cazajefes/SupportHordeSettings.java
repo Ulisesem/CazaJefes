@@ -16,7 +16,7 @@ record SupportHordeSettings(boolean enabled, int count, int cooldownTicks, int f
 
     static SupportHordeSettings read(JsonObject json) {
         return new SupportHordeSettings(BossTuning.flag(json,"enabled",true),
-            (int)BossTuning.number(json,"count",6,1,HordeRules.PER_BOSS),
+            (int)BossTuning.number(json,"count",5,1,HordeRules.PER_BOSS),
             (int)BossTuning.number(json,"cooldownTicks",500,100,72000),
             (int)BossTuning.number(json,"firstDelayTicks",100,0,72000),
             (int)BossTuning.number(json,"lifetimeTicks",800,100,72000),
@@ -44,7 +44,7 @@ record SupportHordeSettings(boolean enabled, int count, int cooldownTicks, int f
     static JsonObject defaults() {
         var json=new JsonObject();
         json.addProperty("enabled",true);
-        json.addProperty("count",6);
+        json.addProperty("count",5);json.addProperty("populationRevision",1);
         json.addProperty("cooldownTicks",500);
         json.addProperty("firstDelayTicks",100);
         json.addProperty("lifetimeTicks",800);

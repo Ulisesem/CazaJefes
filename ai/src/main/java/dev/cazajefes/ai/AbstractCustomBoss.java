@@ -25,6 +25,8 @@ public abstract class AbstractCustomBoss implements CustomBoss {
     private BossAttack pending;
     private BossAttack requested;
     private AttackMotion motion;
+    private final List<AttackMotion> projectiles=new ArrayList<>();
+    @Override public final boolean trackProjectile(AttackMotion flight){if(closed)return false;if(projectiles.size()>=256)projectiles.removeFirst().close();projectiles.add(flight);return true;}
     private final MeleeCombo combo=new MeleeCombo();
     @Override public double meleeMultiplier(){return combo.multiplier(profile.melee());}
     private long releaseAt,gcdUntil,specialUntil,stunnedUntil,meleeUntil,tick;
@@ -89,6 +91,8 @@ public abstract class AbstractCustomBoss implements CustomBoss {
     @Override public final void tick(long tick){
         if(closed)return;
         this.tick=tick;
+        for(var flight:List.copyOf(projectiles)){if(closed)break;if(flight.tick()&&projectiles.remove(flight))flight.close();}
+        if(closed)return;
         if(tick%5==0){
             // Refresh all targets periodically and pick the nearest player
             refreshTargets();
@@ -136,6 +140,7 @@ public abstract class AbstractCustomBoss implements CustomBoss {
             move(null,false);
         }else{
             Player current=target();
+            prepareCombat(current);
             double distanceSquared=body.getLocation().distanceSquared(current.getLocation());
             double distance=Math.sqrt(distanceSquared);
             boolean free=tick>=gcdUntil&&!environment.occupied(this);
@@ -163,17 +168,22 @@ public abstract class AbstractCustomBoss implements CustomBoss {
                 id->ready.getOrDefault(id,0L),ThreadLocalRandom.current(),
                 attack->attack instanceof dev.cazajefes.ai.attack.MeleeSweep&&available(attack)&&attack.inRange(this,current,distance),
                 behavior);
+            if(free&&choice==null)for(String preferred:environment.preferredAttacks(this)){
+                choice=profile.attacks().stream().filter(attack->attack.id().equals(preferred)&&attack.weight()>0&&available(attack)
+                    &&tick>=ready.getOrDefault(attack.id(),0L)&&attack.inRange(this,current,distance)).findFirst().orElse(null);
+                if(choice!=null)break;
+            }
             // Try signature attack from environment (legacy integration)
-            if(free&&choice==null&&tick>=specialUntil)motion=environment.signature(this,current);
+            if(free&&choice==null&&tick>=specialUntil&&!environment.focusedRotation(this))motion=environment.signature(this,current);
             if(motion!=null){
                 specialMotion=true;
                 state=BossState.ATTACKING;
                 move(current,motion.mobile());
-                view.move(body.getLocation());
+                environment.afterMove(this);view.move(body.getLocation());
                 return;
             }
             // Choose special attack adapted to player behavior
-            if(free&&choice==null)choice=DecisionMaker.choose(profile.attacks(),tick,
+            if(free&&choice==null&&!environment.focusedRotation(this))choice=DecisionMaker.choose(profile.attacks(),tick,
                 id->ready.getOrDefault(id,0L),ThreadLocalRandom.current(),
                 attack->available(attack)&&attack.inRange(this,current,distance),behavior);
             if(choice==null){
@@ -187,7 +197,7 @@ public abstract class AbstractCustomBoss implements CustomBoss {
                 move(current,mobileWindup());
             }
         }
-        if(!closed)view.move(body.getLocation());
+        if(!closed){environment.afterMove(this);view.move(body.getLocation());}
     }
 
     private boolean available(BossAttack attack){
@@ -223,6 +233,8 @@ public abstract class AbstractCustomBoss implements CustomBoss {
             &&profile.tactics().mobileWindup();
     }
 
+    /** Choose equipment between casts, before selecting an attack; never overwrite a running volley. */
+    protected void prepareCombat(Player player){}
     protected abstract void move(Player player,boolean approach);
 
     /**
@@ -292,6 +304,7 @@ public abstract class AbstractCustomBoss implements CustomBoss {
         if(closed)return;
         closed=true;
         finish();
+        projectiles.forEach(AttackMotion::close);projectiles.clear();
         view.close();
     }
 }

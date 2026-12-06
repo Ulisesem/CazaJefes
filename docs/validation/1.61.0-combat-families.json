@@ -1,0 +1,25 @@
+{
+  "version": "1.61.0",
+  "date": "2026-12-05",
+  "tests": {
+    "ai": 74,
+    "CazaJefes": 401
+  },
+  "total": 475,
+  "build": "JDK 21 javac / JUnitCore",
+  "paperLiveTest": "No ejecutado: conexiones locales no disponibles",
+  "scenarios": [
+    "scoreboard activa sin brújula ni navegación",
+    "180 flechas en seis tandas con impacto limitado por tanda",
+    "seis cohetes con impactos de área",
+    "proyectiles desacoplados del turno de ataque",
+    "retirada sin dar la espalda",
+    "vuelo de blaze con techo",
+    "shulker reabre después del movimiento nativo",
+    "cambio de arma antes de seleccionar ataque",
+    "arco y espada conservan datos",
+    "súbditos con armas y agresividad",
+    "hordas de cinco y botín normal filtrado",
+    "embestida de devastador se detiene ante obstáculos no rompibles"
+  ]
+}

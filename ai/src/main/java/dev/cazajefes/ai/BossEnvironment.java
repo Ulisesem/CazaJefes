@@ -13,7 +13,8 @@ public interface BossEnvironment {
     default int jumpCooldown(CustomBoss boss){return 12;}
     default double hopHeight(CustomBoss boss){return 1.05;}
     default int hopPause(CustomBoss boss){return 6;}
-    default boolean flying(CustomBoss boss){return switch(boss.body().getType()){case BEE,BAT,PARROT,ALLAY,VEX,GHAST,PHANTOM->true;default->false;};}
+    default double flightHoverHeight(CustomBoss boss){return boss.body().getType()==org.bukkit.entity.EntityType.BLAZE?2.5:0;}
+    default boolean flying(CustomBoss boss){return switch(boss.body().getType()){case BLAZE,BEE,BAT,PARROT,ALLAY,VEX,GHAST,PHANTOM->true;default->false;};}
     default void jumped(CustomBoss boss,boolean hopping){}
     default void landed(CustomBoss boss,boolean hopping){}
     default boolean pursueFlyingPlayers(CustomBoss boss){return false;}
@@ -21,7 +22,14 @@ public interface BossEnvironment {
     default double climbRange(CustomBoss boss){return 6;}
     default boolean waterWalking(CustomBoss boss){return !boss.profile().aquatic();}
     /** A temporary attack owns the main hand until its weapon cycle completes. */
+    default void afterMove(CustomBoss boss){}
+    default void weaponChanged(CustomBoss boss){}
     default boolean weaponLocked(CustomBoss boss){return false;}
+    default java.util.List<String> preferredAttacks(CustomBoss boss){return java.util.List.of();}
+    default boolean focusedRotation(CustomBoss boss){return false;}
+    default void chargeStep(CustomBoss boss,Location at){}
+    default void volleyShot(CustomBoss boss,dev.cazajefes.ai.visual.BossVisuals.Projectile kind,int salvo){}
+    default void projectileImpact(CustomBoss boss,Location at,dev.cazajefes.ai.visual.BossVisuals.Projectile kind){visuals().explosion(at);}
     Player acquire(CustomBoss boss);
     boolean validTarget(CustomBoss boss, Player player);
     boolean mayMove(CustomBoss boss, Location destination);

@@ -54,11 +54,12 @@
     },
     "crossbowSupport": {
       "enabled": true,
-      "count": 6,
+      "count": 5,
       "cooldownTicks": 500,
       "firstDelayTicks": 100,
       "lifetimeTicks": 800,
-      "minimumPhase": 1
+      "minimumPhase": 1,
+      "populationRevision": 1
     },
     "difficulty": {
       "meleeDamageMultiplier": 1.06,
@@ -115,11 +116,12 @@
     },
     "minionSupport": {
       "enabled": true,
-      "count": 6,
+      "count": 5,
       "cooldownTicks": 500,
       "firstDelayTicks": 100,
       "lifetimeTicks": 800,
-      "minimumPhase": 1
+      "minimumPhase": 1,
+      "populationRevision": 1
     },
     "auraSpacing": {
       "bodyGap": 0.8
@@ -130,6 +132,10 @@
       "allowClearing": true,
       "compactFallback": true,
       "minimumScale": 0.25
+    },
+    "skeletonCombat": {
+      "focusedRotation": true,
+      "revision": 1
     }
   },
   "ai": {
@@ -193,16 +199,73 @@
         "showerRadius": 20,
         "durationTicks": 200,
         "intervalTicks": 10
+      },
+      {
+        "id": "disparo_esqueletico",
+        "name": "Flecha del Osario",
+        "type": "FAMILY_VOLLEY",
+        "category": "MIXED",
+        "weight": 8,
+        "cooldownTicks": 16,
+        "warningTicks": 4,
+        "radius": 0.35,
+        "damage": 20.8,
+        "projectile": "ARROW",
+        "salvos": 1,
+        "shots": 1,
+        "intervalTicks": 6,
+        "speed": 2.8,
+        "area": 0,
+        "guided": true,
+        "special": false,
+        "maxRange": 48
+      },
+      {
+        "id": "lluvia_osea",
+        "name": "Lluvia del Osario",
+        "type": "FAMILY_VOLLEY",
+        "category": "MIXED",
+        "weight": 8,
+        "cooldownTicks": 120,
+        "warningTicks": 18,
+        "radius": 0.35,
+        "damage": 30.4,
+        "projectile": "ARROW",
+        "salvos": 3,
+        "shots": 5,
+        "intervalTicks": 6,
+        "speed": 2.8,
+        "area": 0,
+        "guided": true,
+        "special": true,
+        "maxRange": 48
       }
     ],
     "melee": {
-      "intervalTicks": 12,
+      "intervalTicks": 10,
       "warningTicks": 1,
       "duringMobileSpecials": true,
       "comboHits": 3,
       "comboIntervalTicks": 10,
       "comboWindowTicks": 60,
       "comboBonus": 0.12
-    }
+    },
+    "pressureRevision": 1,
+    "basicRecoveryTicks": 1,
+    "rangedMeleeSwap": {
+      "enabled": true,
+      "meleeRange": 8,
+      "rangedRange": 11,
+      "meleeWeapon": "DIAMOND_SWORD",
+      "rangedWeapon": "BOW"
+    },
+    "tactics": {
+      "style": "RANGED",
+      "preferredMin": 7,
+      "preferredMax": 18,
+      "orbitSpeed": 0.45,
+      "mobileWindup": true
+    },
+    "specialRecoveryTicks": 30
   }
 }

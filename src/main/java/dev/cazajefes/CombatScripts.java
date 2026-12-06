@@ -133,7 +133,7 @@ final class CombatScripts {
    }
 
    static List<Minion> readHorde(List<String> entries) {
-      if (entries.size() != HordeRules.SIZE) throw new IllegalArgumentException("horde requiere seis entradas");
+      if ((entries.size()<5||entries.size()>12)) throw new IllegalArgumentException("horde requiere entre cinco y doce entradas");
       var result = new ArrayList<Minion>();
       for (String entry : entries) {
          String[] pair = entry.toUpperCase(Locale.ROOT).split(":", -1);

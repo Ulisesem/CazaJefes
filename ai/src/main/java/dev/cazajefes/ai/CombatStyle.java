@@ -2,11 +2,11 @@ package dev.cazajefes.ai;
 
 /** Preferred engagement band, independent of each attack's actual range. */
 public enum CombatStyle {
-    BRAWLER(1.3, 2.6, .45, false),
-    SKIRMISHER(3.5, 7, .8, true),
+    BRAWLER(.8, 2.6, .45, false),
+    SKIRMISHER(1.2, 3.2, .8, true),
     RANGED(7, 13, .65, false),
     ARTILLERY(13, 24, .42, false),
-    AQUATIC(2.2, 5, .72, true);
+    AQUATIC(1.2, 3.5, .72, true);
 
     final double near, far, orbit;
     final boolean mobileWindup;

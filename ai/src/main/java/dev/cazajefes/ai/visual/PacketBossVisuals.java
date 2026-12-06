@@ -39,6 +39,15 @@ public final class PacketBossVisuals implements BossVisuals {
     @Override public View boss(LivingEntity body){return boss(body,RANGE);}
     public View boss(LivingEntity body,double range){body.setVisibleByDefault(false);return new PacketView(body.getEntityId(),body.getUniqueId(),SpigotConversionUtil.fromBukkitEntityType(body.getType()),body,null,0,Math.clamp(range,32,96));}
 
+    @Override public void swing(LivingEntity entity){
+        entity.swingMainHand();var at=entity.getLocation();
+        for(Player player:at.getWorld().getNearbyPlayers(at,RANGE))if(receives(player,at,RANGE))
+            send(player,new WrapperPlayServerEntityAnimation(entity.getEntityId(),WrapperPlayServerEntityAnimation.EntityAnimationType.SWING_MAIN_ARM));
+    }
+    private static ItemStack rocketItem(){
+        var item=new ItemStack(org.bukkit.Material.FIREWORK_ROCKET);var meta=(org.bukkit.inventory.meta.FireworkMeta)item.getItemMeta();
+        meta.setPower(0);meta.addEffect(org.bukkit.FireworkEffect.builder().with(org.bukkit.FireworkEffect.Type.BURST).withColor(org.bukkit.Color.ORANGE,org.bukkit.Color.RED).withFade(org.bukkit.Color.PURPLE).trail(true).flicker(true).build());item.setItemMeta(meta);return item;
+    }
     @Override public View projectile(Location origin){
         return projectile(origin,Projectile.ARROW);
     }
@@ -100,6 +109,7 @@ public final class PacketBossVisuals implements BossVisuals {
             this.offset=offset;
         }
 
+        private byte lastPeek=-1,lastAggression=-1;
         @Override public void move(Location at){
             if(closed)return;
             int tick=Bukkit.getCurrentTick();
@@ -112,6 +122,8 @@ public final class PacketBossVisuals implements BossVisuals {
                 nextAudience=tick+5;
             }
             if(viewers.isEmpty())return;
+            if(body instanceof org.bukkit.entity.Shulker shulker){byte peek=ShulkerPose.peek(shulker.getPeek());if(peek!=lastPeek){lastPeek=peek;for(UUID uuid:viewers){var viewer=Bukkit.getPlayer(uuid);if(viewer!=null)send(viewer,new WrapperPlayServerEntityMetadata(id,List.of(new EntityData<>(17,EntityDataTypes.BYTE,peek))));}}}
+            if(body instanceof org.bukkit.entity.Mob mob){byte aggressive=mob.isAggressive()?(byte)4:0;if(aggressive!=lastAggression){lastAggression=aggressive;for(UUID uuid:viewers){var viewer=Bukkit.getPlayer(uuid);if(viewer!=null)send(viewer,new WrapperPlayServerEntityMetadata(id,List.of(new EntityData<>(15,EntityDataTypes.BYTE,aggressive))));}}}
             boolean changed=previous==null||previous.distanceSquared(at)>.000001
                 ||Math.abs(previous.getYaw()-at.getYaw())>.6||Math.abs(previous.getPitch()-at.getPitch())>.6;
             if(changed){
@@ -169,7 +181,7 @@ public final class PacketBossVisuals implements BossVisuals {
             metadata.add(new EntityData<>(5,EntityDataTypes.BOOLEAN,true));
             if(species.equals(EntityTypes.FIREWORK_ROCKET))
                 metadata.add(new EntityData<>(8,EntityDataTypes.ITEMSTACK,
-                    SpigotConversionUtil.fromBukkitItemStack(new ItemStack(org.bukkit.Material.FIREWORK_ROCKET))));
+                    SpigotConversionUtil.fromBukkitItemStack(rocketItem())));
             if(helmet!=null)metadata.add(new EntityData<>(0,EntityDataTypes.BYTE,(byte)0x20));
             if(body!=null){
                 Component name=body.customName();
@@ -178,6 +190,8 @@ public final class PacketBossVisuals implements BossVisuals {
                     metadata.add(new EntityData<>(3,EntityDataTypes.BOOLEAN,true));
                 }
                 if(body instanceof org.bukkit.entity.Armadillo)metadata.add(new EntityData<>(17,EntityDataTypes.ARMADILLO_STATE,body.getPersistentDataContainer().getOrDefault(new org.bukkit.NamespacedKey("cazajefes","armadillo_shell_until"),org.bukkit.persistence.PersistentDataType.LONG,0L)>System.currentTimeMillis()?com.github.retrooper.packetevents.protocol.entity.armadillo.ArmadilloState.SCARED:com.github.retrooper.packetevents.protocol.entity.armadillo.ArmadilloState.IDLE));
+                if(body instanceof org.bukkit.entity.Shulker shulker){metadata.add(new EntityData<>(17,EntityDataTypes.BYTE,ShulkerPose.peek(shulker.getPeek())));metadata.add(new EntityData<>(18,EntityDataTypes.BYTE,shulker.getColor()==null?(byte)16:shulker.getColor().getWoolData()));}
+                if(body instanceof org.bukkit.entity.Mob mob)metadata.add(new EntityData<>(15,EntityDataTypes.BYTE,mob.isAggressive()?(byte)4:0));
                 if(body instanceof Slime slime)metadata.add(new EntityData<>(16,EntityDataTypes.INT,slime.getSize()));
             }
             send(viewer,new WrapperPlayServerEntityMetadata(id,metadata));
@@ -212,6 +226,7 @@ public final class PacketBossVisuals implements BossVisuals {
             viewers.clear();
         }
 
+        @Override public void impact(){if(species.equals(EntityTypes.FIREWORK_ROCKET))for(UUID uuid:viewers){var viewer=Bukkit.getPlayer(uuid);if(viewer!=null)send(viewer,new WrapperPlayServerEntityStatus(id,17));}}
         @Override public void close(){
             if(closed)return;
             closed=true;

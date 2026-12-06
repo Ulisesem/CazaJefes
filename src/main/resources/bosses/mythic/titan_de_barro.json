@@ -54,11 +54,12 @@
     },
     "crossbowSupport": {
       "enabled": true,
-      "count": 6,
+      "count": 5,
       "cooldownTicks": 500,
       "firstDelayTicks": 100,
       "lifetimeTicks": 800,
-      "minimumPhase": 1
+      "minimumPhase": 1,
+      "populationRevision": 1
     },
     "difficulty": {
       "meleeDamageMultiplier": 1.25,
@@ -97,9 +98,10 @@
       "fuseTicks": 30,
       "blastRadius": 3,
       "playerDamage": 6,
-      "onlyInCaves": true,
+      "onlyInCaves": false,
       "maxTargetHeightDifference": 0.05,
-      "roofScan": 12
+      "roofScan": 12,
+      "ramRevision": 1
     },
     "hitReaction": {
       "enabled": true,
@@ -115,11 +117,12 @@
     },
     "minionSupport": {
       "enabled": true,
-      "count": 6,
+      "count": 5,
       "cooldownTicks": 500,
       "firstDelayTicks": 100,
       "lifetimeTicks": 800,
-      "minimumPhase": 1
+      "minimumPhase": 1,
+      "populationRevision": 1
     },
     "auraSpacing": {
       "bodyGap": 0.8
@@ -193,6 +196,19 @@
         "showerRadius": 20,
         "durationTicks": 200,
         "intervalTicks": 10
+      },
+      {
+        "id": "embestida_devastadora",
+        "name": "Ariete de la Ruina",
+        "type": "RAVAGER_CHARGE",
+        "category": "MIXED",
+        "weight": 8,
+        "cooldownTicks": 160,
+        "warningTicks": 20,
+        "radius": 1.25,
+        "damage": 110.7,
+        "speed": 0.75,
+        "durationTicks": 24
       }
     ],
     "melee": {
@@ -203,6 +219,8 @@
       "comboIntervalTicks": 10,
       "comboWindowTicks": 60,
       "comboBonus": 0.12
-    }
+    },
+    "pressureRevision": 1,
+    "basicRecoveryTicks": 1
   }
 }

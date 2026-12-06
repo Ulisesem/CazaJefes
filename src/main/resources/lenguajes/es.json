@@ -44,7 +44,7 @@
     "attack.loading": "CARGANDO",
     "attack.rocket": "Bombardeo de la Grieta",
     "attack.arrow": "Tempestad del Destierro",
-    "attack.horde": "CUIDADO · 6 súbditos de {boss}",
+    "attack.horde": "CUIDADO · {count} súbditos de {boss}",
     "attack.hordeTag": "HORDA",
     "bestiary.category.MINI": "Minijefes",
     "bestiary.category.RARE": "Raros",

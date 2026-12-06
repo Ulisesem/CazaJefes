@@ -1,3 +1,7 @@
+# CazaJefes 1.61.0 · testRefactor
+
+[Combate persistente, scoreboard y familias de bosses](docs/CAMBIOS-1.61.0.md).
+
 # CazaJefes 1.60.2 · testRefactor
 
 [Apertura de huevos y auras compartidas](docs/CAMBIOS-1.60.2.md).
