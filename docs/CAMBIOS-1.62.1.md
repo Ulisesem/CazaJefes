@@ -39,3 +39,8 @@ Las instalaciones anteriores con URL vacía reciben automáticamente el enlace y
 El ZIP usa cabeceras fijas, nombres UTF-8, texto con saltos LF y entradas STORED. Gradle y `tools/package_visual_pack.py` generan los mismos bytes en Linux y Windows. Su tamaño es de **515 355 bytes** y su SHA-1 coincide con el valor incluido en el plugin. La prueba del archivo embebido evita publicar un JAR que ofrezca un hash diferente.
 
 Se comprueban la migración, las transiciones de descarga, todos los fallos terminales, expiración, solicitudes repetidas, jugadores independientes, reconexión y limpieza. El estado de la validación está en `docs/validation/1.62.1-mandatory-pack.json`. La comprobación con clientes reales sigue pendiente.
+
+## Resultado de validación
+
+Compilan los cuatro módulos y pasan **491 pruebas** (74 de IA y 417 del plugin), en local y en [Gradle de GitHub Actions](https://github.com/Ulisesem/CazaJefes/actions/runs/48860829573). La publicación de recursos también terminó correctamente; el tamaño y SHA-256 del ZIP público coinciden con el archivo embebido probado localmente. No se realizó una conexión desde un cliente Minecraft real.
+

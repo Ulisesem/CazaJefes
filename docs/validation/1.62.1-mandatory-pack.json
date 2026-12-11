@@ -7,8 +7,19 @@
   },
   "total": 491,
   "build": "JDK 21 javac / JUnitCore",
-  "gradleCI": "Pendiente",
-  "publicAsset": "Pendiente de publicación por el workflow",
+  "gradleCI": {
+    "result": "success",
+    "sourceCommit": "de4b18d348a259d77a7c40d80b2cc30e940f5f43",
+    "url": "https://github.com/Ulisesem/CazaJefes/actions/runs/48860829573"
+  },
+  "publicAsset": {
+    "result": "published_and_verified",
+    "url": "https://github.com/Ulisesem/CazaJefes/releases/download/visual-pack-1.62.1/CazaJefes-Visual.zip",
+    "bytes": 515355,
+    "sha256": "0461f6edb71ca55c83a40def700c0f2e0182fcb9cb21d286418a9d5857b4b681",
+    "verification": "GitHub release asset digest matches the locally tested embedded archive"
+  },
   "sha1": "010ea6ffd0cc132d084a95d8a79e1cc82e1ac983",
   "realClientTest": "No realizado; pendientes descarga y aplicación desde un cliente real"
 }
+
