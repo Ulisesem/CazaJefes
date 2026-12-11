@@ -69,8 +69,8 @@ final class RaresMenu implements CommandExecutor, Listener {
       .plainText().serialize(recipe.getResult().effectiveName()),String.CASE_INSENSITIVE_ORDER));
   return out;
  }
- private Inventory inventory(Menu menu,String title) {
-  menu.inventory=Bukkit.createInventory(menu,54,PremiumStyle.heading(title,NamedTextColor.AQUA));
+ private Inventory inventory(Player player,Menu menu,String title) {
+  menu.inventory=Bukkit.createInventory(menu,54,PremiumStyle.heading(player,title,NamedTextColor.AQUA));
   RecipePresentation.frame(menu.inventory,settings.layout().accent());return menu.inventory;
  }
  private void back(Inventory inventory,String title) {
@@ -78,7 +78,7 @@ final class RaresMenu implements CommandExecutor, Listener {
  }
  private void groupMenu(Player player,Category category) {
   settings.refresh();Menu menu=new Menu(category,0,null);menu.groups=true;
-  Inventory inventory=inventory(menu,settings.label(category));
+  Inventory inventory=inventory(player,menu,settings.label(category));
   inventory.setItem(4,PremiumStyle.tile(category.icon,"Elige tu equipo",NamedTextColor.AQUA,true,
       "Encuentra recetas compatibles con lo que usas."));
   List<ShapedRecipe> available=recipes();
@@ -98,7 +98,7 @@ final class RaresMenu implements CommandExecutor, Listener {
  }
  private void rankMenu(Player player,Category category) {
   settings.refresh();Menu menu=new Menu(category,0,null);menu.ranks=true;
-  Inventory inventory=inventory(menu,settings.label(category));
+  Inventory inventory=inventory(player,menu,settings.label(category));
   inventory.setItem(4,PremiumStyle.tile(category.icon,"Elige una categoría",NamedTextColor.AQUA,true,
       category==Category.CRYSTALS?"Mejora tus cristales paso a paso.":"Cada categoría ofrece un filo superior."));
   List<BossCatalog.Tier> tiers=category==Category.CRYSTALS?List.of(BossCatalog.Tier.values()):EquipmentSets.RANKS;
@@ -114,7 +114,7 @@ final class RaresMenu implements CommandExecutor, Listener {
  }
  private void help(Player player) {
   Menu menu=new Menu(Category.ESSENCES,0,null);menu.help=true;
-  Inventory inventory=inventory(menu,"Guía de esencias");
+  Inventory inventory=inventory(player,menu,"Guía de esencias");
   inventory.setItem(4,PremiumStyle.tile(Material.MAGMA_CREAM,"Mejora tu equipo",NamedTextColor.AQUA,true,
       "Las esencias añaden habilidades a objetos compatibles."));
   inventory.setItem(20,PremiumStyle.tile(Material.CRAFTING_TABLE,"1 · Fabrica una esencia",NamedTextColor.AQUA,false,
@@ -137,7 +137,7 @@ final class RaresMenu implements CommandExecutor, Listener {
   int pageSize=Math.min(settings.layout().pageSize(),category==Category.SPELLS?14:category==Category.MATERIALS?20:28),pages=RecipePresentation.pages(list.size(),pageSize);
   page=Math.max(0,Math.min(page,pages-1));Menu menu=new Menu(category,page,detail);menu.rank=rank;menu.group=group;
   String section=group!=null?group.title:rank!=null?rank.display:category==null?settings.layout().title():settings.label(category);
-  Inventory inventory=inventory(menu,detail!=null?"Receta":section);
+  Inventory inventory=inventory(player,menu,detail!=null?"Receta":section);
   if(category==null)home(menu,list);else if(detail==null)list(menu,list,pageSize,pages,section);else detail(menu);
   player.openInventory(inventory);
  }

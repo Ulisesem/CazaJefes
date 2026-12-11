@@ -41,6 +41,7 @@ final class BossTuning {
       if(document.has("mini"))mini=document.get("mini").getAsBoolean();
       if(document.has("entity"))entity=org.bukkit.entity.EntityType.valueOf(document.get("entity").getAsString());
   }catch(RuntimeException invalid){/* Catalog validation handles malformed identities. */}
+  changed|=merge(combat,"packModel",PackModelSettings.defaults(BossStyle.of(entity).name().toLowerCase(java.util.Locale.ROOT)));
   if(entity==org.bukkit.entity.EntityType.RAVAGER){var excavation=combat.getAsJsonObject("excavation");if(number(excavation,"ramRevision",0,0,10)<1){excavation.addProperty("onlyInCaves",false);excavation.addProperty("ramRevision",1);changed=true;}}
   if(entity==org.bukkit.entity.EntityType.SHULKER)changed|=merge(combat,"shulkerShell",ShulkerShellSettings.defaults());
   if(entity==org.bukkit.entity.EntityType.ARMADILLO)changed|=merge(combat,"armadilloShell",ArmadilloShellSettings.defaults());

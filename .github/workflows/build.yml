@@ -1,8 +1,8 @@
 name: Build and Test
 on:
   push:
-    branches: [main, DLUpdates, 'feature/*', 'fix/*']
-    paths-ignore: ['**.md', 'docs/**', 'resourcepack/**']
+    branches: [main, DLUpdates, testRefactor, 'feature/*', 'fix/*']
+    paths-ignore: ['**.md', 'docs/**']
   pull_request:
     branches: [main, DLUpdates]
   workflow_dispatch:
@@ -60,5 +60,13 @@ jobs:
         with:
           name: CazaJefes-ai
           path: ai/build/libs/*.jar
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload visual resource pack
+        uses: actions/upload-artifact@v7
+        with:
+          name: CazaJefes-Visual-1.21.11
+          path: CazaJefes/build/resourcepack/*.zip
           archive: false
           if-no-files-found: error

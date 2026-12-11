@@ -104,3 +104,10 @@ items:
 # La navegación sigue siendo exclusiva de huevos; el combate conserva la scoreboard.
 tracker:
   active-boss-radius: 64
+
+# Recursos visuales para Java 1.21.11. URL y SHA-1: cinematics.yml.
+visual-pack:
+  ornaments: true
+  view-distance: 40
+  menu-icons: true
+  menu-background: true

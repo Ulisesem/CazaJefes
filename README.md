@@ -1,3 +1,7 @@
+# CazaJefes 1.62.0 · testRefactor
+
+[Paquete visual Forja del Umbral: instalación, modelos y configuración](docs/CAMBIOS-1.62.0.md).
+
 # CazaJefes 1.61.0 · testRefactor
 
 [Combate persistente, scoreboard y familias de bosses](docs/CAMBIOS-1.61.0.md).

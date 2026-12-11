@@ -1,0 +1,24 @@
+{
+  "version": "1.62.0",
+  "date": "2026-12-11",
+  "tests": {
+    "ai": 74,
+    "CazaJefes": 408
+  },
+  "total": 482,
+  "build": "JDK 21 javac / JUnitCore con dependencias locales",
+  "visualPack": {
+    "minecraft": "1.21.11",
+    "sha1": "81db1f8f9cd5547cac7c221dcb8850a2f33c52ca",
+    "sha256": "dab78047b4f14dae7cf5592ef4321fec32d13810e5405fc9cb81c0467abaafbf",
+    "bytes": 250791,
+    "familyModels": 10,
+    "audioClips": 30,
+    "essenceIcons": 32,
+    "bookIcons": 32
+  },
+  "audioValidation": "30 OGG decodificados con ffmpeg",
+  "models": "168 configuraciones y 10 modelos ornamentales; referencias JSON verificadas",
+  "realClientTest": "Pendiente: no se realizó una prueba visual ni de carga con clientes reales",
+  "gradleLocal": "No ejecutado: restricciones previas de sockets locales; workflow configurado para construir el paquete y el JAR"
+}

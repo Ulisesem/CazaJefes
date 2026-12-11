@@ -1,271 +1,301 @@
 {
   "executioner.prepare": {
+    "subtitle": "subtitles.cazajefes.prepare",
     "sounds": [
       {
-        "name": "minecraft:item.armor.equip_netherite",
-        "type": "event",
-        "pitch": 0.94
+        "name": "cazajefes:combat/executioner_prepare",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "executioner.impact": {
+    "subtitle": "subtitles.cazajefes.impact",
     "sounds": [
       {
-        "name": "minecraft:block.anvil.land",
-        "type": "event",
-        "pitch": 0.88
+        "name": "cazajefes:combat/executioner_impact",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "executioner.recovery": {
+    "subtitle": "subtitles.cazajefes.recovery",
     "sounds": [
       {
-        "name": "minecraft:block.chain.fall",
-        "type": "event",
-        "pitch": 1.13
+        "name": "cazajefes:combat/executioner_recovery",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "archer.prepare": {
+    "subtitle": "subtitles.cazajefes.prepare",
     "sounds": [
       {
-        "name": "minecraft:item.crossbow.loading_start",
-        "type": "event",
-        "pitch": 0.94
+        "name": "cazajefes:combat/archer_prepare",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "archer.impact": {
+    "subtitle": "subtitles.cazajefes.impact",
     "sounds": [
       {
-        "name": "minecraft:item.crossbow.shoot",
-        "type": "event",
-        "pitch": 0.88
+        "name": "cazajefes:combat/archer_impact",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "archer.recovery": {
+    "subtitle": "subtitles.cazajefes.recovery",
     "sounds": [
       {
-        "name": "minecraft:item.crossbow.loading_end",
-        "type": "event",
-        "pitch": 1.13
+        "name": "cazajefes:combat/archer_recovery",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "arcane.prepare": {
+    "subtitle": "subtitles.cazajefes.prepare",
     "sounds": [
       {
-        "name": "minecraft:entity.evoker.prepare_attack",
-        "type": "event",
-        "pitch": 0.94
+        "name": "cazajefes:combat/arcane_prepare",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "arcane.impact": {
+    "subtitle": "subtitles.cazajefes.impact",
     "sounds": [
       {
-        "name": "minecraft:entity.evoker.cast_spell",
-        "type": "event",
-        "pitch": 0.88
+        "name": "cazajefes:combat/arcane_impact",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "arcane.recovery": {
+    "subtitle": "subtitles.cazajefes.recovery",
     "sounds": [
       {
-        "name": "minecraft:block.amethyst_block.chime",
-        "type": "event",
-        "pitch": 1.13
+        "name": "cazajefes:combat/arcane_recovery",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "tide.prepare": {
+    "subtitle": "subtitles.cazajefes.prepare",
     "sounds": [
       {
-        "name": "minecraft:block.conduit.ambient.short",
-        "type": "event",
-        "pitch": 0.94
+        "name": "cazajefes:combat/tide_prepare",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "tide.impact": {
+    "subtitle": "subtitles.cazajefes.impact",
     "sounds": [
       {
-        "name": "minecraft:entity.guardian.attack",
-        "type": "event",
-        "pitch": 0.88
+        "name": "cazajefes:combat/tide_impact",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "tide.recovery": {
+    "subtitle": "subtitles.cazajefes.recovery",
     "sounds": [
       {
-        "name": "minecraft:block.conduit.deactivate",
-        "type": "event",
-        "pitch": 1.13
+        "name": "cazajefes:combat/tide_recovery",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "ember.prepare": {
+    "subtitle": "subtitles.cazajefes.prepare",
     "sounds": [
       {
-        "name": "minecraft:entity.blaze.ambient",
-        "type": "event",
-        "pitch": 0.94
+        "name": "cazajefes:combat/ember_prepare",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "ember.impact": {
+    "subtitle": "subtitles.cazajefes.impact",
     "sounds": [
       {
-        "name": "minecraft:entity.blaze.shoot",
-        "type": "event",
-        "pitch": 0.88
+        "name": "cazajefes:combat/ember_impact",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "ember.recovery": {
+    "subtitle": "subtitles.cazajefes.recovery",
     "sounds": [
       {
-        "name": "minecraft:block.fire.extinguish",
-        "type": "event",
-        "pitch": 1.13
+        "name": "cazajefes:combat/ember_recovery",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "void.prepare": {
+    "subtitle": "subtitles.cazajefes.prepare",
     "sounds": [
       {
-        "name": "minecraft:block.respawn_anchor.charge",
-        "type": "event",
-        "pitch": 0.94
+        "name": "cazajefes:combat/void_prepare",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "void.impact": {
+    "subtitle": "subtitles.cazajefes.impact",
     "sounds": [
       {
-        "name": "minecraft:entity.warden.sonic_boom",
-        "type": "event",
-        "pitch": 0.88
+        "name": "cazajefes:combat/void_impact",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "void.recovery": {
+    "subtitle": "subtitles.cazajefes.recovery",
     "sounds": [
       {
-        "name": "minecraft:block.amethyst_block.resonate",
-        "type": "event",
-        "pitch": 1.13
+        "name": "cazajefes:combat/void_recovery",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "sky.prepare": {
+    "subtitle": "subtitles.cazajefes.prepare",
     "sounds": [
       {
-        "name": "minecraft:entity.breeze.inhale",
-        "type": "event",
-        "pitch": 0.94
+        "name": "cazajefes:combat/sky_prepare",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "sky.impact": {
+    "subtitle": "subtitles.cazajefes.impact",
     "sounds": [
       {
-        "name": "minecraft:entity.breeze.wind_burst",
-        "type": "event",
-        "pitch": 0.88
+        "name": "cazajefes:combat/sky_impact",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "sky.recovery": {
+    "subtitle": "subtitles.cazajefes.recovery",
     "sounds": [
       {
-        "name": "minecraft:item.elytra.flying",
-        "type": "event",
-        "pitch": 1.13
+        "name": "cazajefes:combat/sky_recovery",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "wild.prepare": {
+    "subtitle": "subtitles.cazajefes.prepare",
     "sounds": [
       {
-        "name": "minecraft:block.moss.place",
-        "type": "event",
-        "pitch": 0.94
+        "name": "cazajefes:combat/wild_prepare",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "wild.impact": {
+    "subtitle": "subtitles.cazajefes.impact",
     "sounds": [
       {
-        "name": "minecraft:entity.ravager.attack",
-        "type": "event",
-        "pitch": 0.88
+        "name": "cazajefes:combat/wild_impact",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "wild.recovery": {
+    "subtitle": "subtitles.cazajefes.recovery",
     "sounds": [
       {
-        "name": "minecraft:block.azalea_leaves.fall",
-        "type": "event",
-        "pitch": 1.13
+        "name": "cazajefes:combat/wild_recovery",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "venom.prepare": {
+    "subtitle": "subtitles.cazajefes.prepare",
     "sounds": [
       {
-        "name": "minecraft:entity.spider.ambient",
-        "type": "event",
-        "pitch": 0.94
+        "name": "cazajefes:combat/venom_prepare",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "venom.impact": {
+    "subtitle": "subtitles.cazajefes.impact",
     "sounds": [
       {
-        "name": "minecraft:entity.spider.hurt",
-        "type": "event",
-        "pitch": 0.88
+        "name": "cazajefes:combat/venom_impact",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "venom.recovery": {
+    "subtitle": "subtitles.cazajefes.recovery",
     "sounds": [
       {
-        "name": "minecraft:block.slime_block.fall",
-        "type": "event",
-        "pitch": 1.13
+        "name": "cazajefes:combat/venom_recovery",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "bastion.prepare": {
+    "subtitle": "subtitles.cazajefes.prepare",
     "sounds": [
       {
-        "name": "minecraft:block.iron_door.open",
-        "type": "event",
-        "pitch": 0.94
+        "name": "cazajefes:combat/bastion_prepare",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "bastion.impact": {
+    "subtitle": "subtitles.cazajefes.impact",
     "sounds": [
       {
-        "name": "minecraft:entity.iron_golem.attack",
-        "type": "event",
-        "pitch": 0.88
+        "name": "cazajefes:combat/bastion_impact",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   },
   "bastion.recovery": {
+    "subtitle": "subtitles.cazajefes.recovery",
     "sounds": [
       {
-        "name": "minecraft:block.iron_door.close",
-        "type": "event",
-        "pitch": 1.13
+        "name": "cazajefes:combat/bastion_recovery",
+        "volume": 0.7,
+        "attenuation_distance": 32
       }
     ]
   }

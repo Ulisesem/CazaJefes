@@ -21,3 +21,36 @@ tasks.named('jar') {
 }
 
 tasks.named('test') { workingDir rootProject.projectDir }
+
+// Restore authored PNG/OGG assets from text sources, without native tools in CI.
+def packDirectory = layout.buildDirectory.dir('visual-pack')
+tasks.register('prepareVisualPack') {
+    inputs.dir(rootProject.file('resourcepack'))
+    inputs.file(rootProject.file('resourcepack-source/binary-assets.json'))
+    outputs.dir(packDirectory)
+    doLast {
+        def destination = packDirectory.get().asFile
+        project.delete(destination)
+        project.copy { from rootProject.file('resourcepack'); into destination }
+        def assets = new groovy.json.JsonSlurper().parse(rootProject.file('resourcepack-source/binary-assets.json'))
+        assets.each { path, encoded ->
+            def output = new File(destination, path).canonicalFile
+            if (!output.toPath().startsWith(destination.canonicalFile.toPath())) throw new GradleException('Invalid resource asset path')
+            output.parentFile.mkdirs()
+            output.bytes = encoded.decodeBase64()
+        }
+    }
+}
+tasks.register('visualPack', Zip) {
+    dependsOn 'prepareVisualPack'
+    from packDirectory
+    archiveFileName = 'CazaJefes-Visual.zip'
+    destinationDirectory = layout.buildDirectory.dir('resourcepack')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+tasks.named('processResources') {
+    dependsOn 'visualPack'
+    from(tasks.named('visualPack')) { into 'visual-pack' }
+}
+sourceSets.main.resources.exclude 'visual-pack/*.zip'

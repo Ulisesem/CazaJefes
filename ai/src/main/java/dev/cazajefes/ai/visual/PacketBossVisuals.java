@@ -36,6 +36,10 @@ public final class PacketBossVisuals implements BossVisuals {
     private static final AtomicInteger VIRTUAL_IDS=new AtomicInteger(Integer.MAX_VALUE);
     private static final Vector3f ZERO=new Vector3f(0,0,0);
 
+    private final java.util.function.Predicate<Player> packReady;
+    private final java.util.function.UnaryOperator<ItemStack> meteorSkin;
+    public PacketBossVisuals(){this(player->false,item->item);}
+    public PacketBossVisuals(java.util.function.Predicate<Player> packReady,java.util.function.UnaryOperator<ItemStack> meteorSkin){this.packReady=packReady;this.meteorSkin=meteorSkin;}
     @Override public View boss(LivingEntity body){return boss(body,RANGE);}
     public View boss(LivingEntity body,double range){body.setVisibleByDefault(false);return new PacketView(body.getEntityId(),body.getUniqueId(),SpigotConversionUtil.fromBukkitEntityType(body.getType()),body,null,0,Math.clamp(range,32,96));}
 
@@ -81,7 +85,7 @@ public final class PacketBossVisuals implements BossVisuals {
         }
     }
 
-    private static final class PacketView implements View {
+    private final class PacketView implements View {
         private final int id;
         private final UUID uuid;
         private final EntityType species;
@@ -200,6 +204,7 @@ public final class PacketBossVisuals implements BossVisuals {
                 sendScale(viewer,scale);
             }
             var equipment=equipment();
+            if(helmet!=null && packReady.test(viewer))equipment=List.of(item(EquipmentSlot.HELMET,meteorSkin.apply(helmet)));
             if(!equipment.isEmpty())send(viewer,new WrapperPlayServerEntityEquipment(id,equipment));
         }
 

@@ -1,0 +1,258 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/book"
+    },
+    "entries": [
+      {
+        "threshold": 620100,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_0"
+        }
+      },
+      {
+        "threshold": 620101,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_1"
+        }
+      },
+      {
+        "threshold": 620102,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_2"
+        }
+      },
+      {
+        "threshold": 620103,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_3"
+        }
+      },
+      {
+        "threshold": 620104,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_4"
+        }
+      },
+      {
+        "threshold": 620105,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_5"
+        }
+      },
+      {
+        "threshold": 620106,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_6"
+        }
+      },
+      {
+        "threshold": 620107,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_7"
+        }
+      },
+      {
+        "threshold": 620108,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_8"
+        }
+      },
+      {
+        "threshold": 620109,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_9"
+        }
+      },
+      {
+        "threshold": 620110,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_10"
+        }
+      },
+      {
+        "threshold": 620111,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_11"
+        }
+      },
+      {
+        "threshold": 620112,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_12"
+        }
+      },
+      {
+        "threshold": 620113,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_13"
+        }
+      },
+      {
+        "threshold": 620114,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_14"
+        }
+      },
+      {
+        "threshold": 620115,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_15"
+        }
+      },
+      {
+        "threshold": 620116,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_16"
+        }
+      },
+      {
+        "threshold": 620117,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_17"
+        }
+      },
+      {
+        "threshold": 620118,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_18"
+        }
+      },
+      {
+        "threshold": 620119,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_19"
+        }
+      },
+      {
+        "threshold": 620120,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_20"
+        }
+      },
+      {
+        "threshold": 620121,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_21"
+        }
+      },
+      {
+        "threshold": 620122,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_22"
+        }
+      },
+      {
+        "threshold": 620123,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_23"
+        }
+      },
+      {
+        "threshold": 620124,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_24"
+        }
+      },
+      {
+        "threshold": 620125,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_25"
+        }
+      },
+      {
+        "threshold": 620126,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_26"
+        }
+      },
+      {
+        "threshold": 620127,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_27"
+        }
+      },
+      {
+        "threshold": 620128,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_28"
+        }
+      },
+      {
+        "threshold": 620129,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_29"
+        }
+      },
+      {
+        "threshold": 620130,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_30"
+        }
+      },
+      {
+        "threshold": 620131,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/book_31"
+        }
+      },
+      {
+        "threshold": 620132,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/book"
+        }
+      },
+      {
+        "threshold": 620302,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/recipes"
+        }
+      },
+      {
+        "threshold": 620303,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/book"
+        }
+      }
+    ]
+  }
+}

@@ -20,8 +20,11 @@ public class CinematicFXTest {
       assertEquals(30, cues.size());
       for (var style : styles) for (var beat : BossStyle.Beat.values()) {
          String key = style.key(beat).split(":", 2)[1];
-         assertEquals(style.sound(beat), cues.getAsJsonObject(key).getAsJsonArray("sounds")
-            .get(0).getAsJsonObject().get("name").getAsString());
+         String asset=cues.getAsJsonObject(key).getAsJsonArray("sounds").get(0).getAsJsonObject().get("name").getAsString();
+         assertEquals("cazajefes:combat/"+style.name().toLowerCase(java.util.Locale.ROOT)+"_"+beat.name().toLowerCase(java.util.Locale.ROOT),asset);
+         var sources=JsonParser.parseString(Files.readString(Path.of("resourcepack-source/binary-assets.json"))).getAsJsonObject();
+         byte[] audio=java.util.Base64.getDecoder().decode(sources.get("assets/cazajefes/sounds/"+asset.split(":",2)[1]+".ogg").getAsString());
+         assertEquals("OggS",new String(audio,0,4,java.nio.charset.StandardCharsets.US_ASCII));
       }
       assertEquals(BossStyle.EXECUTIONER, BossStyle.of(EntityType.ZOMBIE));
       assertEquals(BossStyle.TIDE, BossStyle.of(EntityType.GUARDIAN));

@@ -138,6 +138,13 @@
       "cooldownTicks": 500,
       "durationTicks": 60,
       "healingPercent": 0.05
+    },
+    "packModel": {
+      "enabled": true,
+      "family": "void",
+      "scale": 1,
+      "height": 0.55,
+      "rotationSpeed": 1.5
     }
   },
   "ai": {

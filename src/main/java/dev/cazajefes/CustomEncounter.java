@@ -29,7 +29,7 @@ final class CustomEncounter implements BossEnvironment {
     private final dev.cazajefes.ai.BossManager loop;
     private final BossDisplacement displacement;
     private final CavePassages caves;
-    private final BossVisuals visuals=new PacketBossVisuals();
+    private final BossVisuals visuals;
     private final Map<UUID,CaveSample> caveSamples=new HashMap<>();
     private record CaveSample(long tick,boolean covered){}
     private final Map<String,BossProfile> profiles=new HashMap<>();
@@ -38,6 +38,7 @@ final class CustomEncounter implements BossEnvironment {
 
     CustomEncounter(CazaJefesPlugin plugin){
         this.plugin=plugin;
+        this.visuals=new PacketBossVisuals(player->plugin.visualPack.ready(player),VisualPackItems::meteor);
         this.displacement=new BossDisplacement(plugin);
         this.caves=new CavePassages(plugin);
         for(var definition:BossCatalog.all()){
@@ -76,10 +77,12 @@ final class CustomEncounter implements BossEnvironment {
         if(body instanceof org.bukkit.entity.Shulker shulker)shulker.setPeek(1);
         stages.put(body.getUniqueId(),new BossStages(body,definition,plugin.languages));
         loop.add(new KinematicBoss(body,profile(definition),this));
+        plugin.visualPack.attach(body,definition);
     }
 
     void remove(UUID uuid){
         loop.remove(uuid);
+        plugin.visualPack.remove(uuid);
         caveSamples.remove(uuid);nextRockets.remove(uuid);
         stages.remove(uuid);
         displacement.remove(uuid);

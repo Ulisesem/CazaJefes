@@ -1,0 +1,76 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/coal"
+    },
+    "entries": [
+      {
+        "threshold": 620210,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/material_0"
+        }
+      },
+      {
+        "threshold": 620211,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/material_1"
+        }
+      },
+      {
+        "threshold": 620212,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/material_2"
+        }
+      },
+      {
+        "threshold": 620213,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/material_3"
+        }
+      },
+      {
+        "threshold": 620214,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/material_4"
+        }
+      },
+      {
+        "threshold": 620215,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/material_5"
+        }
+      },
+      {
+        "threshold": 620216,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/material_6"
+        }
+      },
+      {
+        "threshold": 620217,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/material_7"
+        }
+      },
+      {
+        "threshold": 620218,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/coal"
+        }
+      }
+    ]
+  }
+}

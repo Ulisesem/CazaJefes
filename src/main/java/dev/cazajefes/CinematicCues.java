@@ -88,8 +88,10 @@ final class CinematicCues implements Listener {
       loaded.clear();
    }
 
-   private void offer(Player player) {
-      if (packId != null) player.addResourcePack(packId, url, sha1, "Audio de combate de CazaJefes", false);
+   boolean loaded(Player player) { return loaded.contains(player.getUniqueId()); }
+
+   void offer(Player player) {
+      if (packId != null) player.addResourcePack(packId, url, sha1, "Modelos, interfaces y audio de CazaJefes", false);
    }
 
    @EventHandler public void join(PlayerJoinEvent event) { offer(event.getPlayer()); }

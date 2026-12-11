@@ -139,6 +139,13 @@
       "allowClearing": true,
       "compactFallback": true,
       "minimumScale": 0.25
+    },
+    "packModel": {
+      "enabled": true,
+      "family": "bastion",
+      "scale": 1,
+      "height": 0.55,
+      "rotationSpeed": 1.5
     }
   },
   "ai": {

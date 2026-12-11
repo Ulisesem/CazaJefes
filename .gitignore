@@ -7,3 +7,9 @@ target/
 **/build/
 
 .junie/
+
+# Authored assets are stored reproducibly in resourcepack-source/binary-assets.json.
+resourcepack/**/*.png
+resourcepack/**/*.ogg
+src/main/resources/visual-pack/*.zip
+docs/visual/*.png

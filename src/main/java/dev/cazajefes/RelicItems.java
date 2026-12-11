@@ -171,14 +171,14 @@ public final class RelicItems implements Listener {
          var9.getPersistentDataContainer().set(this.rareEssenceLevelKey, PersistentDataType.INTEGER, var4);
          if(var5&&RareDefinitions.get(var1)!=null){var definition=RareDefinitions.get(var1);List<Component> lines=new ArrayList<>();lines.add(Component.text("Nivel "+RareAppearance.roman(var4)+" · Máximo "+RareAppearance.roman(definition.maximum()),NamedTextColor.AQUA).decoration(TextDecoration.ITALIC,false));lines.add(Component.text("Costo de uso: "+definition.cost()+" de saturación",NamedTextColor.GRAY).decoration(TextDecoration.ITALIC,false));lines.add(Component.text("Recarga: "+definition.cooldown()+" s",NamedTextColor.GRAY).decoration(TextDecoration.ITALIC,false));for(String line:RareAppearance.powerLines(var1))lines.add(Component.text(line,NamedTextColor.GRAY).decoration(TextDecoration.ITALIC,false));lines.add(Component.text("Clic derecho en el aire para activar",NamedTextColor.GOLD).decoration(TextDecoration.ITALIC,false));if(definition.maximum()>1)lines.add(Component.text("Une dos libros iguales para subir nivel",NamedTextColor.GRAY).decoration(TextDecoration.ITALIC,false));var9.lore(lines);}
          var8.setItemMeta(var9);
-         return var1.equals("despertar")?awakeningSeal():var5?var8:refreshAppearance(var8);
+         return VisualPackItems.decorate(var1.equals("despertar")?awakeningSeal():var5?var8:refreshAppearance(var8));
       }
    }
 
    public ItemStack commandBook(String id,int level){ItemStack stack=rareBook(id,level);if(stack==null)return null;if(!spellIds().contains(RareAliases.canonical(id))){var meta=stack.getItemMeta();meta.getPersistentDataContainer().set(new NamespacedKey(plugin,"admin_rare_book"),PersistentDataType.BYTE,(byte)1);stack.setItemMeta(meta);}return decorateCommandBook(stack);}
    public ItemStack commandEssence(String id,int level){ItemStack stack=rareBook(id,level);if(stack==null)return null;var meta=stack.getItemMeta();meta.getPersistentDataContainer().remove(new NamespacedKey(plugin,"admin_rare_book"));meta.getPersistentDataContainer().set(new NamespacedKey(plugin,"admin_rare_essence"),PersistentDataType.BYTE,(byte)1);stack.setItemMeta(meta);return decorateCommandEssence(stack);}
-   private ItemStack decorateCommandEssence(ItemStack stack){var meta=stack.getItemMeta();String id=meta.getPersistentDataContainer().get(rareBookKey,PersistentDataType.STRING);int level=meta.getPersistentDataContainer().getOrDefault(rareEssenceLevelKey,PersistentDataType.INTEGER,1);stack.setType(Material.MAGMA_CREAM);meta.displayName(Component.text("Rare Essence · "+RareAppearance.title(id)+" "+RareAppearance.roman(level),NamedTextColor.GREEN).decorate(TextDecoration.BOLD).decoration(TextDecoration.ITALIC,false));meta.setEnchantmentGlintOverride(true);stack.setItemMeta(meta);return stack;}
-   private ItemStack decorateCommandBook(ItemStack stack){var meta=stack.getItemMeta();if(meta.getPersistentDataContainer().has(new NamespacedKey(plugin,"admin_rare_essence"),PersistentDataType.BYTE))return decorateCommandEssence(stack);if(!meta.getPersistentDataContainer().has(new NamespacedKey(plugin,"admin_rare_book"),PersistentDataType.BYTE))return stack;String id=meta.getPersistentDataContainer().get(rareBookKey,PersistentDataType.STRING);int level=meta.getPersistentDataContainer().getOrDefault(rareEssenceLevelKey,PersistentDataType.INTEGER,1);stack.setType(Material.ENCHANTED_BOOK);meta.displayName(Component.text(RareAppearance.title(id)+" "+RareAppearance.roman(level),NamedTextColor.LIGHT_PURPLE).decorate(TextDecoration.BOLD).decoration(TextDecoration.ITALIC,false));List<Component> lore=new ArrayList<>();lore.add(Component.text("Nivel: "+RareAppearance.roman(level)+" · Máximo: "+RareAppearance.roman(maxLevel(id)),NamedTextColor.AQUA).decoration(TextDecoration.ITALIC,false));for(String line:RareAppearance.powerLines(id))lore.add(Component.text(line,NamedTextColor.GRAY).decoration(TextDecoration.ITALIC,false));lore.add(Component.text("Compatible: "+RareCompatibility.label(id),NamedTextColor.GRAY).decoration(TextDecoration.ITALIC,false));lore.add(Component.text("Mesa: libro + equipo compatible",NamedTextColor.GOLD).decoration(TextDecoration.ITALIC,false));meta.lore(lore);meta.setEnchantmentGlintOverride(true);stack.setItemMeta(meta);return stack;}
+   private ItemStack decorateCommandEssence(ItemStack stack){var meta=stack.getItemMeta();String id=meta.getPersistentDataContainer().get(rareBookKey,PersistentDataType.STRING);int level=meta.getPersistentDataContainer().getOrDefault(rareEssenceLevelKey,PersistentDataType.INTEGER,1);stack.setType(Material.MAGMA_CREAM);meta.displayName(Component.text("Rare Essence · "+RareAppearance.title(id)+" "+RareAppearance.roman(level),NamedTextColor.GREEN).decorate(TextDecoration.BOLD).decoration(TextDecoration.ITALIC,false));meta.setEnchantmentGlintOverride(true);stack.setItemMeta(meta);return VisualPackItems.decorate(stack);}
+   private ItemStack decorateCommandBook(ItemStack stack){var meta=stack.getItemMeta();if(meta.getPersistentDataContainer().has(new NamespacedKey(plugin,"admin_rare_essence"),PersistentDataType.BYTE))return decorateCommandEssence(stack);if(!meta.getPersistentDataContainer().has(new NamespacedKey(plugin,"admin_rare_book"),PersistentDataType.BYTE))return stack;String id=meta.getPersistentDataContainer().get(rareBookKey,PersistentDataType.STRING);int level=meta.getPersistentDataContainer().getOrDefault(rareEssenceLevelKey,PersistentDataType.INTEGER,1);stack.setType(Material.ENCHANTED_BOOK);meta.displayName(Component.text(RareAppearance.title(id)+" "+RareAppearance.roman(level),NamedTextColor.LIGHT_PURPLE).decorate(TextDecoration.BOLD).decoration(TextDecoration.ITALIC,false));List<Component> lore=new ArrayList<>();lore.add(Component.text("Nivel: "+RareAppearance.roman(level)+" · Máximo: "+RareAppearance.roman(maxLevel(id)),NamedTextColor.AQUA).decoration(TextDecoration.ITALIC,false));for(String line:RareAppearance.powerLines(id))lore.add(Component.text(line,NamedTextColor.GRAY).decoration(TextDecoration.ITALIC,false));lore.add(Component.text("Compatible: "+RareCompatibility.label(id),NamedTextColor.GRAY).decoration(TextDecoration.ITALIC,false));lore.add(Component.text("Mesa: libro + equipo compatible",NamedTextColor.GOLD).decoration(TextDecoration.ITALIC,false));meta.lore(lore);meta.setEnchantmentGlintOverride(true);stack.setItemMeta(meta);return VisualPackItems.decorate(stack);}
 
    private String spellDescription(String var1) {
       return switch (var1) {
@@ -1142,7 +1142,7 @@ public final class RelicItems implements Listener {
    }
 
    public ItemStack migrateCurrency(ItemStack stack) {
-      stack=refreshAppearance(stack);String id=customId(stack);if(id==null)return stack;
+      stack=VisualPackItems.decorate(refreshAppearance(stack));String id=customId(stack);if(id==null)return stack;
       ItemStack replacement=null;
       if(id.equals("fragmento_grieta"))replacement=fragment(stack.getAmount());
       else if(id.equals("tributo_grieta"))replacement=tribute("Cazador");
@@ -1152,7 +1152,7 @@ public final class RelicItems implements Listener {
       if(id.equals("tracking_compass"))replacement=compass();
       if(id.equals("sello_coloso"))replacement=colossusSigil();
       if(id.equals("amuleto_coloso"))replacement=amulet();
-      if(replacement!=null){replacement.setAmount(stack.getAmount());return replacement;}
+      if(replacement!=null){replacement.setAmount(stack.getAmount());return VisualPackItems.decorate(replacement);}
       ItemStack glowing=stack.clone();ItemMeta meta=glowing.getItemMeta();meta.setEnchantmentGlintOverride(true);glowing.setItemMeta(meta);return glowing;
    }
    public void migrateCurrencies(Player player) {
@@ -1401,7 +1401,7 @@ public final class RelicItems implements Listener {
       }
       var8.getPersistentDataContainer().set(this.itemKey, PersistentDataType.STRING, var2);
       var7.setItemMeta(var8);
-      return var7;
+      return VisualPackItems.decorate(var7);
    }
 
    private record QueuedLoot(Location location,ItemStack stack,Particle particle,UUID encounter){}

@@ -132,6 +132,13 @@
       "allowClearing": true,
       "compactFallback": true,
       "minimumScale": 0.25
+    },
+    "packModel": {
+      "enabled": true,
+      "family": "executioner",
+      "scale": 1,
+      "height": 0.55,
+      "rotationSpeed": 1.5
     }
   },
   "ai": {

@@ -1,3 +1,7 @@
+# Paquete completo: modelos ornamentales, meteoritos, iconos, interfaces y 30 sonidos.
+# Se extrae en plugins/CazaJefes/visual-pack/CazaJefes-Visual.zip.
+# Subir ese ZIP a una URL HTTPS directa y copiar su SHA-1 (ver /ri pack).
+# Reiniciar tras cambiar esta configuración. La clave audio-pack se conserva.
 # Opcional. El enlace debe devolver directamente el ZIP del paquete.
 audio-pack:
   url: ""

@@ -135,6 +135,13 @@
     },
     "crossbowCombat": {
       "focusedRotation": true
+    },
+    "packModel": {
+      "enabled": true,
+      "family": "archer",
+      "scale": 1,
+      "height": 0.55,
+      "rotationSpeed": 1.5
     }
   },
   "ai": {

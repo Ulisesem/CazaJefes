@@ -18,6 +18,7 @@ public final class CazaJefesPlugin extends JavaPlugin {
    BossAbilities abilities;
    BossCrystals crystals;
    CinematicCues cinematics;
+   VisualPack visualPack;
    HordeSpecials hordeSpecials;
    final java.util.Set<java.util.UUID> pendingHordes = new java.util.HashSet<>();
    BossAuras auras;
@@ -64,6 +65,7 @@ public final class CazaJefesPlugin extends JavaPlugin {
       animalMinions=new AnimalMinions(this);getServer().getPluginManager().registerEvents(animalMinions,this);
       species=new BossSpecies();getServer().getPluginManager().registerEvents(species,this);
       this.cinematics = new CinematicCues(this);
+      this.visualPack = new VisualPack(this);
       getServer().getPluginManager().registerEvents(cinematics, this);
       this.crystals = new BossCrystals(this);
       getServer().getPluginManager().registerEvents(crystals, this);
@@ -135,6 +137,7 @@ public final class CazaJefesPlugin extends JavaPlugin {
       CosmeticFX.clear();VisualProviders.stop();if(auras!=null)auras.stop();
       if(abilities!=null)abilities.stop();
       if(crystals!=null)crystals.stop();
+      if(visualPack!=null)visualPack.stop();
       if(cinematics!=null)cinematics.stop();
       if(hordeSpecials!=null)hordeSpecials.stop();
       pendingHordes.clear();

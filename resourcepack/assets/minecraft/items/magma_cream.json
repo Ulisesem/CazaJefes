@@ -1,0 +1,307 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/magma_cream"
+    },
+    "entries": [
+      {
+        "threshold": 620000,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_0"
+        }
+      },
+      {
+        "threshold": 620001,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_1"
+        }
+      },
+      {
+        "threshold": 620002,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_2"
+        }
+      },
+      {
+        "threshold": 620003,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_3"
+        }
+      },
+      {
+        "threshold": 620004,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_4"
+        }
+      },
+      {
+        "threshold": 620005,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_5"
+        }
+      },
+      {
+        "threshold": 620006,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_6"
+        }
+      },
+      {
+        "threshold": 620007,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_7"
+        }
+      },
+      {
+        "threshold": 620008,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_8"
+        }
+      },
+      {
+        "threshold": 620009,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_9"
+        }
+      },
+      {
+        "threshold": 620010,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_10"
+        }
+      },
+      {
+        "threshold": 620011,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_11"
+        }
+      },
+      {
+        "threshold": 620012,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_12"
+        }
+      },
+      {
+        "threshold": 620013,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_13"
+        }
+      },
+      {
+        "threshold": 620014,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_14"
+        }
+      },
+      {
+        "threshold": 620015,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_15"
+        }
+      },
+      {
+        "threshold": 620016,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_16"
+        }
+      },
+      {
+        "threshold": 620017,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_17"
+        }
+      },
+      {
+        "threshold": 620018,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_18"
+        }
+      },
+      {
+        "threshold": 620019,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_19"
+        }
+      },
+      {
+        "threshold": 620020,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_20"
+        }
+      },
+      {
+        "threshold": 620021,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_21"
+        }
+      },
+      {
+        "threshold": 620022,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_22"
+        }
+      },
+      {
+        "threshold": 620023,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_23"
+        }
+      },
+      {
+        "threshold": 620024,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_24"
+        }
+      },
+      {
+        "threshold": 620025,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_25"
+        }
+      },
+      {
+        "threshold": 620026,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_26"
+        }
+      },
+      {
+        "threshold": 620027,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_27"
+        }
+      },
+      {
+        "threshold": 620028,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_28"
+        }
+      },
+      {
+        "threshold": 620029,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_29"
+        }
+      },
+      {
+        "threshold": 620030,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_30"
+        }
+      },
+      {
+        "threshold": 620031,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/essence_31"
+        }
+      },
+      {
+        "threshold": 620032,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/magma_cream"
+        }
+      },
+      {
+        "threshold": 620210,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/material_0"
+        }
+      },
+      {
+        "threshold": 620211,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/material_1"
+        }
+      },
+      {
+        "threshold": 620212,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/material_2"
+        }
+      },
+      {
+        "threshold": 620213,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/material_3"
+        }
+      },
+      {
+        "threshold": 620214,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/material_4"
+        }
+      },
+      {
+        "threshold": 620215,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/material_5"
+        }
+      },
+      {
+        "threshold": 620216,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/material_6"
+        }
+      },
+      {
+        "threshold": 620217,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cazajefes:item/material_7"
+        }
+      },
+      {
+        "threshold": 620218,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/magma_cream"
+        }
+      }
+    ]
+  }
+}
