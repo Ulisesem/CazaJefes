@@ -70,3 +70,12 @@ jobs:
           path: CazaJefes/build/resourcepack/*.zip
           archive: false
           if-no-files-found: error
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: CazaJefes-test-reports
+          path: '**/build/test-results/test/*.xml'
+          if-no-files-found: ignore
+

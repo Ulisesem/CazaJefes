@@ -20,7 +20,10 @@ tasks.named('jar') {
     from project(':api').sourceSets.main.output
 }
 
-tasks.named('test') { workingDir rootProject.projectDir }
+tasks.named('test') {
+    workingDir rootProject.projectDir
+    testLogging { exceptionFormat = 'full'; showCauses = true; showStackTraces = true }
+}
 
 // Restore authored PNG/OGG assets from text sources, without native tools in CI.
 def packDirectory = layout.buildDirectory.dir('visual-pack')
@@ -54,3 +57,4 @@ tasks.named('processResources') {
     from(tasks.named('visualPack')) { into 'visual-pack' }
 }
 sourceSets.main.resources.exclude 'visual-pack/*.zip'
+
