@@ -187,10 +187,8 @@ def build():
  save_json(ROOT/'resourcepack-source/binary-assets.json',ledger)
  # Reproducible ZIP makes the configured SHA-1 independent of the build timestamp.
  destination=ROOT/'src/main/resources/visual-pack/CazaJefes-Visual.zip';destination.parent.mkdir(parents=True,exist_ok=True)
- with zipfile.ZipFile(destination,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
-  for file in sorted(PACK.rglob('*')):
-   if file.is_file():
-    info=zipfile.ZipInfo(file.relative_to(PACK).as_posix(),date_time=(2026,12,11,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;archive.writestr(info,file.read_bytes())
+ from package_visual_pack import canonical_entries,write_zip
+ write_zip(destination,canonical_entries())
  data=destination.read_bytes();manifest={'minecraft':'1.21.11','sha1':hashlib.sha1(data).hexdigest(),'sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data),'familyModels':len(FAMILIES),'audioClips':30,'essenceIcons':32,'bookIcons':32}
  save_json(ROOT/'docs/visual/manifest.json',manifest);print(json.dumps(manifest))
 

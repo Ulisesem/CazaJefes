@@ -1,3 +1,7 @@
+# CazaJefes 1.62.1 · testRefactor
+
+[Paquete obligatorio y automático: instalación y configuración](docs/CAMBIOS-1.62.1.md).
+
 # CazaJefes 1.62.0 · testRefactor
 
 [Paquete visual Forja del Umbral: instalación, modelos y configuración](docs/CAMBIOS-1.62.0.md).

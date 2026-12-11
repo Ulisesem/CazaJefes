@@ -12,4 +12,5 @@ target/
 resourcepack/**/*.png
 resourcepack/**/*.ogg
 src/main/resources/visual-pack/*.zip
+src/main/resources/visual-pack/*.sha1
 docs/visual/*.png

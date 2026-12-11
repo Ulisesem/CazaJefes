@@ -1,11 +1,11 @@
-# Paquete completo: modelos ornamentales, meteoritos, iconos, interfaces y 30 sonidos.
-# Se extrae en plugins/CazaJefes/visual-pack/CazaJefes-Visual.zip.
-# Subir ese ZIP a una URL HTTPS directa y copiar su SHA-1 (ver /ri pack).
-# Reiniciar tras cambiar esta configuración. La clave audio-pack se conserva.
-# Opcional. El enlace debe devolver directamente el ZIP del paquete.
+# Paquete obligatorio, alojado en la release pública de recursos.
+# Se envía al entrar; el cliente debe aceptarlo para permanecer en el servidor.
+# Se conserva la clave audio-pack de versiones anteriores. Reiniciar tras editar.
 audio-pack:
-  url: ""
-  sha1: ""
+  url: "https://github.com/Ulisesem/CazaJefes/releases/download/visual-pack-1.62.1/CazaJefes-Visual.zip"
+  sha1: "010ea6ffd0cc132d084a95d8a79e1cc82e1ac983"
+  required: true
+  timeout-seconds: 120
 
 # Requiere Model Engine R4 y un modelo importado. El modelo se añade sin hitbox propia.
 # Se puede usar el ID de un jefe o style_executioner, style_archer, style_arcane,

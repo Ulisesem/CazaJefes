@@ -16,7 +16,6 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.io.File;
 import java.net.URI;
-import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
@@ -24,16 +23,24 @@ import java.util.UUID;
 final class CinematicCues implements Listener {
    private static final org.bukkit.NamespacedKey MINION = new org.bukkit.NamespacedKey("cazajefes", "boss_minion");
    private static final org.bukkit.NamespacedKey HIT_FX = new org.bukkit.NamespacedKey("cazajefes", "minion_hit_fx_tick");
-   private final HashSet<UUID> loaded = new HashSet<>();
+   private final PackLoadTracker tracker;
+   private final CazaJefesPlugin plugin;
+   private final org.bukkit.scheduler.BukkitTask watchdog;
+   private final boolean required;
    private final ModelEngineCues models;
    private final String url;
    private final byte[] sha1;
    private final UUID packId;
 
    CinematicCues(CazaJefesPlugin plugin) {
+      this.plugin=plugin;
       File file = new File(plugin.getDataFolder(), "cinematics.yml");
       if (!file.exists()) plugin.saveResource("cinematics.yml", false);
       var config = YamlConfiguration.loadConfiguration(file);
+      boolean migrated=PackDeliverySettings.migrate(config);
+      if(migrated)try{config.save(file);}catch(java.io.IOException failure){plugin.getLogger().warning("No se pudo guardar cinematics.yml: "+failure.getMessage());}
+      required=config.getBoolean("audio-pack.required",true);
+      tracker=new PackLoadTracker(config.getLong("audio-pack.timeout-seconds",120)*1000L);
       models = new ModelEngineCues(plugin, config.getConfigurationSection("models"));
       String configuredUrl = config.getString("audio-pack.url", "");
       String hash = config.getString("audio-pack.sha1", "");
@@ -41,13 +48,19 @@ final class CinematicCues implements Listener {
          url = configuredUrl;
          sha1 = HexFormat.of().parseHex(hash);
          packId = UUID.nameUUIDFromBytes(sha1);
-         for (Player player : plugin.getServer().getOnlinePlayers()) offer(player);
       } else {
          url = null;
          sha1 = null;
          packId = null;
          if (!configuredUrl.isBlank() || !hash.isBlank()) plugin.getLogger().warning("cinematics.yml: audio-pack requiere URL HTTPS y SHA-1.");
       }
+      watchdog=plugin.getServer().getScheduler().runTaskTimer(plugin,()->{
+         for(UUID id:tracker.expired(now())){
+            Player player=plugin.getServer().getPlayer(id);
+            if(required&&player!=null)player.kickPlayer("No terminó de cargarse el paquete obligatorio de CazaJefes. Activa los paquetes del servidor y vuelve a entrar.");
+         }
+      },20,20);
+      for(Player player:plugin.getServer().getOnlinePlayers())offer(player);
    }
 
    static boolean validPack(String url, String hash) {
@@ -69,7 +82,7 @@ final class CinematicCues implements Listener {
       BossStyle style = BossStyle.of(boss.getType());
       float pitch = switch (beat) { case PREPARE -> .86f; case IMPACT -> .98f; case RECOVERY -> 1.28f; };
       if (sounds) for (Player player : audience) {
-         if (loaded.contains(player.getUniqueId())) player.playSound(at, style.key(beat), SoundCategory.HOSTILE, .72f, pitch);
+         if (loaded(player)) player.playSound(at, style.key(beat), SoundCategory.HOSTILE, .72f, pitch);
          else player.playSound(at, style.sound(beat), SoundCategory.HOSTILE, .72f, pitch);
       }
       return models.play(boss, definition, beat);
@@ -85,24 +98,29 @@ final class CinematicCues implements Listener {
 
    void stop() {
       models.stop();
-      loaded.clear();
+      watchdog.cancel();
+      tracker.clear();
    }
 
-   boolean loaded(Player player) { return loaded.contains(player.getUniqueId()); }
+   boolean loaded(Player player) { return tracker.loaded(player.getUniqueId()); }
+   boolean required(){return required;}
+   String deliveryHash(){return sha1==null?"sin configurar":HexFormat.of().formatHex(sha1);}
+   private static long now(){return System.nanoTime()/1_000_000L;}
 
    void offer(Player player) {
-      if (packId != null) player.addResourcePack(packId, url, sha1, "Modelos, interfaces y audio de CazaJefes", false);
+      if(packId==null){if(required)player.kickPlayer("El paquete obligatorio de CazaJefes está mal configurado. Contacta con la administración.");return;}
+      if(tracker.begin(player.getUniqueId(),now()))player.addResourcePack(packId, url, sha1, "Paquete obligatorio: modelos, interfaces y sonidos de CazaJefes. Acepta para entrar.", required);
    }
 
    @EventHandler public void join(PlayerJoinEvent event) { offer(event.getPlayer()); }
 
    @EventHandler public void status(PlayerResourcePackStatusEvent event) {
       if (packId == null || !packId.equals(event.getID())) return;
-      if (event.getStatus() == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) loaded.add(event.getPlayer().getUniqueId());
-      else loaded.remove(event.getPlayer().getUniqueId());
+      var result=tracker.status(event.getPlayer().getUniqueId(),event.getStatus());
+      if(required&&result==PackLoadTracker.Result.FAILED)event.getPlayer().kickPlayer("Debes aceptar y cargar el paquete obligatorio de CazaJefes. Activa los paquetes de recursos de este servidor y vuelve a entrar.");
    }
 
-   @EventHandler public void quit(PlayerQuitEvent event) { loaded.remove(event.getPlayer().getUniqueId()); }
+   @EventHandler public void quit(PlayerQuitEvent event) { tracker.remove(event.getPlayer().getUniqueId()); }
 
    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
    public void minionHit(EntityDamageByEntityEvent event) {

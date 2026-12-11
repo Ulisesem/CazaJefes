@@ -47,7 +47,7 @@ final class VisualPack implements Listener {
         Bukkit.getPluginManager().registerEvents(this,plugin);
     }
 
-    boolean ready(Player player){return localPreview.contains(player.getUniqueId()) || plugin.cinematics.loaded(player);}
+    boolean ready(Player player){return (!plugin.cinematics.required() && localPreview.contains(player.getUniqueId())) || plugin.cinematics.loaded(player);}
 
     void attach(LivingEntity body,BossCatalog.Definition definition) {
         remove(body.getUniqueId());
@@ -121,12 +121,13 @@ final class VisualPack implements Listener {
         if(!(sender instanceof Player player)){sender.sendMessage("Este comando requiere un jugador.");return;}
         if(args.length>1 && args[1].equalsIgnoreCase("local")){
             if(!player.hasPermission("cazajefes.admin")){player.sendMessage("No tienes permiso para activar la prueba local.");return;}
+            if(plugin.cinematics.required()){player.sendMessage("§eEl paquete es obligatorio y su carga se verifica automáticamente. Usa /ri pack cargar si aún no se ha enviado.");return;}
             localPreview.add(player.getUniqueId());
             player.sendMessage("§bPaquete local activado: instala antes CazaJefes-Visual.zip en tus paquetes de recursos.");
         } else if(args.length>1 && args[1].equalsIgnoreCase("off"))localPreview.remove(player.getUniqueId());
         else if(args.length>1 && args[1].equalsIgnoreCase("cargar"))plugin.cinematics.offer(player);
-        player.sendMessage(ready(player)?"§aRecursos de CazaJefes activos. Abre /bestiario o /rares y despierta un jefe.":"§eRecursos pendientes. Configura URL y SHA-1 en cinematics.yml y usa /ri pack cargar.");
-        if(player.hasPermission("cazajefes.admin"))player.sendMessage("§7SHA-1 del ZIP instalado: "+sha1);
+        player.sendMessage(ready(player)?"§aRecursos de CazaJefes activos. Abre /bestiario o /rares y despierta un jefe.":"§ePaquete pendiente de carga. Usa /ri pack cargar y acepta los recursos del servidor.");
+        if(player.hasPermission("cazajefes.admin"))player.sendMessage("§7SHA-1 del paquete ofrecido: "+plugin.cinematics.deliveryHash());
     }
     @EventHandler public void quit(PlayerQuitEvent event){localPreview.remove(event.getPlayer().getUniqueId());}
     void remove(UUID id){var model=attached.remove(id);if(model!=null)model.display.close();}

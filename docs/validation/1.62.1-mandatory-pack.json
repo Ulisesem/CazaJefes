@@ -1,0 +1,14 @@
+{
+  "version": "1.62.1",
+  "date": "2026-12-11",
+  "tests": {
+    "ai": 74,
+    "CazaJefes": 417
+  },
+  "total": 491,
+  "build": "JDK 21 javac / JUnitCore",
+  "gradleCI": "Pendiente",
+  "publicAsset": "Pendiente de publicación por el workflow",
+  "sha1": "010ea6ffd0cc132d084a95d8a79e1cc82e1ac983",
+  "realClientTest": "No realizado; pendientes descarga y aplicación desde un cliente real"
+}

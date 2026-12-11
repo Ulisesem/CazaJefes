@@ -13,6 +13,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -71,6 +73,23 @@ jobs:
           archive: false
           if-no-files-found: error
 
+      - name: Publish mandatory resource pack
+        if: github.event_name == 'push' && github.ref == 'refs/heads/testRefactor'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^pluginVersion=//p' gradle.properties | tr -d '\r')
+          tag="visual-pack-$version"
+          zip="CazaJefes/build/resourcepack/CazaJefes-Visual.zip"
+          hash="CazaJefes/build/resourcepack/CazaJefes-Visual.sha1"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            mkdir -p "$RUNNER_TEMP/visual-pack-existing"
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern CazaJefes-Visual.zip --dir "$RUNNER_TEMP/visual-pack-existing"
+            cmp "$zip" "$RUNNER_TEMP/visual-pack-existing/CazaJefes-Visual.zip"
+          else
+            gh release create "$tag" "$zip" "$hash" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "CazaJefes: paquete visual $version" --notes "Paquete obligatorio para Java 1.21.11. Incluye modelos ornamentales, iconos, interfaces y sonidos. La URL y el SHA-1 ya vienen configurados en CazaJefes $version."
+          fi
+
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v7
@@ -78,4 +97,3 @@ jobs:
           name: CazaJefes-test-reports
           path: '**/build/test-results/test/*.xml'
           if-no-files-found: ignore
-
