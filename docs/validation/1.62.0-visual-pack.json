@@ -20,5 +20,19 @@
   "audioValidation": "30 OGG decodificados con ffmpeg",
   "models": "168 configuraciones y 10 modelos ornamentales; referencias JSON verificadas",
   "realClientTest": "Pendiente: no se realizó una prueba visual ni de carga con clientes reales",
-  "gradleLocal": "No ejecutado: restricciones previas de sockets locales; workflow configurado para construir el paquete y el JAR"
+  "gradleLocal": "No ejecutado: restricciones previas de sockets locales; workflow configurado para construir el paquete y el JAR",
+  "gradleCI": {
+    "result": "success",
+    "sourceCommit": "4bdc1bfc0b5a7c8a51bb9f48b01fc1509f46b121",
+    "url": "https://github.com/Ulisesem/CazaJefes/actions/runs/48854840003",
+    "artifacts": [
+      "CazaJefes",
+      "CazaJefes-api",
+      "CazaJefes-ai",
+      "CazaJefes-pluginExample",
+      "CazaJefes-Visual-1.21.11",
+      "CazaJefes-test-reports"
+    ]
+  }
 }
+

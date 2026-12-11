@@ -82,3 +82,8 @@ El tamaño comprimido ronda los **245 KiB**. No se promete impacto cero: siguen 
 - `gradle :CazaJefes:visualPack` construye el ZIP. `gradle build` lo incluye en el JAR y el workflow lo entrega como artefacto separado. No se versionan los ZIP ni los JAR.
 
 La validación de esta entrega se registra en `docs/validation/1.62.0-visual-pack.json`. Las comprobaciones automáticas no sustituyen una prueba visual y de carga con clientes reales en Paper.
+
+## Validación de la entrega
+
+Compilan los cuatro módulos y pasan **482 pruebas** (74 de IA y 408 del plugin), tanto con JDK 21 local como en la construcción Gradle de [GitHub Actions](https://github.com/Ulisesem/CazaJefes/actions/runs/48854840003). El workflow entrega los cuatro JAR, el ZIP y los informes. Se verificaron las referencias de modelos y la decodificación de los 30 clips OGG. La prueba visual y de carga con clientes reales sigue pendiente.
+
