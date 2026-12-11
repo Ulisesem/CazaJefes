@@ -46,45 +46,19 @@ tasks.register('prepareVisualPack') {
 }
 def visualZip = layout.buildDirectory.file('resourcepack/CazaJefes-Visual.zip')
 def visualHash = layout.buildDirectory.file('resourcepack/CazaJefes-Visual.sha1')
-tasks.register('visualPack') {
+def packJava = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+tasks.register('visualPack', Exec) {
     dependsOn 'prepareVisualPack'
     inputs.dir(packDirectory)
+    inputs.file(rootProject.file('tools/CanonicalPack.java'))
     outputs.files(visualZip, visualHash)
-    doLast {
-        // Canonical STORED ZIP: fixed headers, UTF-8 names, LF text, no OS attributes.
-        // This matches tools/package_visual_pack.py byte for byte on Windows and Linux.
-        def base = packDirectory.get().asFile
-        def files = fileTree(base).files.sort { a,b -> base.toPath().relativize(a.toPath()).toString().replace('\\','/') <=> base.toPath().relativize(b.toPath()).toString().replace('\\','/') }
-        def zip = visualZip.get().asFile
-        zip.parentFile.mkdirs()
-        def directory = new ByteArrayOutputStream()
-        def little = { stream, value, size -> long bits=value.longValue(); for (int i=0;i<size;i++) stream.write((int)((bits >>> (i*8)) & 255L)) }
-        def shortValue = { stream, value -> little(stream,value,2) }
-        def integerValue = { stream, value -> little(stream,value,4) }
-        long position=0
-        zip.withOutputStream { stream ->
-            files.each { file ->
-                byte[] name=base.toPath().relativize(file.toPath()).toString().replace('\\','/').getBytes('UTF-8')
-                byte[] data=file.name.endsWith('.json') || file.name.endsWith('.mcmeta') ? file.getText('UTF-8').replace('\r\n','\n').getBytes('UTF-8') : file.bytes
-                def crc = new java.util.zip.CRC32(); crc.update(data)
-                integerValue(stream,0x04034b50)
-                [20,0x800,0,0,33].each { shortValue(stream,it) }
-                [crc.value,data.length,data.length].each { integerValue(stream,it) }
-                shortValue(stream,name.length);shortValue(stream,0);stream.write(name);stream.write(data)
-                integerValue(directory,0x02014b50)
-                [20,20,0x800,0,0,33].each { shortValue(directory,it) }
-                [crc.value,data.length,data.length].each { integerValue(directory,it) }
-                [name.length,0,0,0,0].each { shortValue(directory,it) }
-                integerValue(directory,0);integerValue(directory,position);directory.write(name)
-                position+=30+name.length+data.length
-            }
-            stream.write(directory.toByteArray());integerValue(stream,0x06054b50)
-            [0,0,files.size(),files.size()].each { shortValue(stream,it) }
-            integerValue(stream,directory.size());integerValue(stream,position);shortValue(stream,0)
-        }
-        visualHash.get().asFile.text=java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance('SHA-1').digest(zip.bytes))+'\n'
+    doFirst {
+        commandLine packJava.get().executablePath.asFile.absolutePath,
+            rootProject.file('tools/CanonicalPack.java').absolutePath,
+            packDirectory.get().asFile.absolutePath, visualZip.get().asFile.absolutePath
     }
 }
+
 tasks.named('processResources') {
     dependsOn 'visualPack'
     from(tasks.named('visualPack')) { into 'visual-pack' }
