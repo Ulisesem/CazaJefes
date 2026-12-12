@@ -76,3 +76,8 @@ Se conserva **un ItemDisplay virtual por boss**, enviado únicamente a los espec
 `tools/validate_visual_pack.py` comprueba atlas, existencia de texturas y modelos, PNG, límites, rotaciones, mezclas de atlas, formas duplicadas y presupuesto de geometría. Se ejecuta antes de construir y publicar.
 
 Se aprobaron **496 pruebas locales**: 74 de IA y 422 del plugin. El resultado de GitHub y del ZIP público se registra en `docs/validation/1.63.0-creature-figures.json`. Las vistas geométricas se generan con `tools/render_figure_previews.py`; no son capturas de Minecraft. Falta verificar el aspecto final desde un cliente real.
+
+## Entrega validada
+
+La construcción [Gradle de GitHub Actions](https://github.com/Ulisesem/CazaJefes/actions/runs/48904921581) terminó correctamente con las **496 pruebas**. El ZIP público fue publicado y su tamaño y SHA-256 coinciden con el archivo probado localmente. La comprobación visual dentro de Minecraft continúa pendiente.
+

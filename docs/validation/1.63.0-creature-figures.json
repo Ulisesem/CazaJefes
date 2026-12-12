@@ -15,7 +15,17 @@
   "sha1": "0d45f4b9a9c54607b626d6d82b31d9455be3950c",
   "sha256": "8a708ad0029787771458cc46ddc84b3381b9bbb2cdc5c01001671fef8d7f5b6d",
   "bytes": 1846877,
-  "gradleCI": "Pending",
-  "publicAsset": "Pending",
+  "gradleCI": {
+    "result": "success",
+    "commit": "fd6502e9cb721eda14dc08690b7f02207b9cded2",
+    "url": "https://github.com/Ulisesem/CazaJefes/actions/runs/48904921581"
+  },
+  "publicAsset": {
+    "result": "published_and_verified",
+    "url": "https://github.com/Ulisesem/CazaJefes/releases/download/visual-pack-1.63.0/CazaJefes-Visual.zip",
+    "sha256": "8a708ad0029787771458cc46ddc84b3381b9bbb2cdc5c01001671fef8d7f5b6d",
+    "bytes": 1846877
+  },
   "realClientTest": "Pending; supplied preview is a geometric render, not a Minecraft screenshot"
 }
+
