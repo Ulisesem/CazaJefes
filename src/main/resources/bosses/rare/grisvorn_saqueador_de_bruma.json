@@ -141,7 +141,9 @@
       "family": "archer",
       "scale": 1,
       "height": 0.55,
-      "rotationSpeed": 1.5
+      "rotationSpeed": 1.5,
+      "figure": "pillager",
+      "followFacing": true
     }
   },
   "ai": {

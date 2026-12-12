@@ -48,6 +48,12 @@ final class VisualPackItems {
         return item;
     }
 
+    static ItemStack figure(String id) {
+        if(!PackFigures.supported(id))throw new IllegalArgumentException("Figura desconocida: "+id);
+        var item=new ItemStack(Material.PAPER);var meta=item.getItemMeta();
+        meta.setItemModel(new NamespacedKey("cazajefes","boss/figures/"+id));item.setItemMeta(meta);return item;
+    }
+
     static ItemStack meteor(ItemStack original) {
         var item = original.clone();
         var meta = item.getItemMeta();

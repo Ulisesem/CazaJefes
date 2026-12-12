@@ -1,0 +1,415 @@
+{
+  "ARMADILLO": {
+    "model": "armadillo",
+    "label": "Coraza del peregrino",
+    "family": "bastion",
+    "elements": 22,
+    "fingerprint": "fea59935934da1e121ac806c4ade4288b027130b1290908a162473db03e52d02"
+  },
+  "AXOLOTL": {
+    "model": "axolotl",
+    "label": "Branquias de aurora",
+    "family": "tide",
+    "elements": 11,
+    "fingerprint": "2af42f9eb9544f0e07132134a1c2925b5b75f98d3037c6565837179877378673"
+  },
+  "BEE": {
+    "model": "bee",
+    "label": "Panal de la reina",
+    "family": "wild",
+    "elements": 49,
+    "fingerprint": "5d6adfd82d7598772bc50b3ae35d0a91f22ed870082535882f71f15fd6cf36b9"
+  },
+  "BLAZE": {
+    "model": "blaze",
+    "label": "Corona de la caldera",
+    "family": "ember",
+    "elements": 26,
+    "fingerprint": "483be68b474bfa7cb12eb586e70cbd255ca870d2475987ab02ab8b88693f8a25"
+  },
+  "BOGGED": {
+    "model": "bogged",
+    "label": "Osario de las esporas",
+    "family": "archer",
+    "elements": 15,
+    "fingerprint": "f7e1f5772d6b862666e536ccb8d498990c22f04efa1858c33ea38be078343387"
+  },
+  "BREEZE": {
+    "model": "breeze",
+    "label": "Espiral del vendaval",
+    "family": "sky",
+    "elements": 26,
+    "fingerprint": "9fe5f23de9858b3ca069f9eb89ebc1ea3cfb32f021b8a7b6255ca2968d3afb89"
+  },
+  "CAMEL": {
+    "model": "camel",
+    "label": "Arcos del oasis",
+    "family": "wild",
+    "elements": 10,
+    "fingerprint": "131fdc14b5805753cbd7c3c408cd40d741e51f47f80b7b51ac225f94336063a9"
+  },
+  "CAT": {
+    "model": "cat",
+    "label": "Luna del acechador",
+    "family": "wild",
+    "elements": 17,
+    "fingerprint": "cd8671183af107bad894a14e52e9b47b89f075786a60e95760f0acd0c73c60a9"
+  },
+  "CAVE_SPIDER": {
+    "model": "cave_spider",
+    "label": "Telar de la penumbra",
+    "family": "venom",
+    "elements": 27,
+    "fingerprint": "56b027a0395f2958382175d6725ce0eee857de98eb15c60dda5c8ce0ea17be66"
+  },
+  "CHICKEN": {
+    "model": "chicken",
+    "label": "Plumaje del alba",
+    "family": "wild",
+    "elements": 13,
+    "fingerprint": "3c58c1fc0aef2215da0515c4090937b31a2650392d2e0ed73b210ea322b3eef3"
+  },
+  "COW": {
+    "model": "cow",
+    "label": "Astas de la pradera",
+    "family": "wild",
+    "elements": 12,
+    "fingerprint": "4f0723ebd12846ac2f4ffa35b560ad88bbc5d42cc829798356da3699133c21fd"
+  },
+  "CREAKING": {
+    "model": "creaking",
+    "label": "Raíces del crepúsculo",
+    "family": "void",
+    "elements": 16,
+    "fingerprint": "937801a2917cbbbeabd28d7f5bbeac399ec6384d5146dfa3111bb63962687b0a"
+  },
+  "DOLPHIN": {
+    "model": "dolphin",
+    "label": "Aletas de la corriente",
+    "family": "tide",
+    "elements": 20,
+    "fingerprint": "ad03415e6f7c780ba8a600bfe9ebfbe3aee3cfa61b849dda5b24defbf55e0f4f"
+  },
+  "DONKEY": {
+    "model": "donkey",
+    "label": "Herradura del caminante",
+    "family": "wild",
+    "elements": 11,
+    "fingerprint": "950e4345d4f9c074df37fad3bca7954bbde3f177a18efbccd765c0d78d3a50f5"
+  },
+  "DROWNED": {
+    "model": "drowned",
+    "label": "Tridente de las mareas",
+    "family": "tide",
+    "elements": 16,
+    "fingerprint": "c74bb481bfb8b574855ff8d7c99dc61b36d5b7efd19951fa816d828c79e2cd92"
+  },
+  "ELDER_GUARDIAN": {
+    "model": "elder_guardian",
+    "label": "Ojo del arrecife ancestral",
+    "family": "tide",
+    "elements": 25,
+    "fingerprint": "9fdfd020db53bbc74d8f31b1b0d39dce491e42b00a471a36b850539455bc6426"
+  },
+  "ENDERMAN": {
+    "model": "enderman",
+    "label": "Umbral fracturado",
+    "family": "void",
+    "elements": 19,
+    "fingerprint": "d898c0d98310f5199e9f91bf541549eefd99701ae90120d380506b8f894a6f32"
+  },
+  "ENDERMITE": {
+    "model": "endermite",
+    "label": "Fragmentos del umbral",
+    "family": "void",
+    "elements": 20,
+    "fingerprint": "c1f6dffd3387eeb7ffeed9280b28bcda2899c2cd4e0df2d3d830f2b295350230"
+  },
+  "EVOKER": {
+    "model": "evoker",
+    "label": "Códice de la invocación",
+    "family": "arcane",
+    "elements": 12,
+    "fingerprint": "3ecd136aa2d155355951f7756a3cc59570926c898fe2e8fb72ed123ff25595f1"
+  },
+  "FOX": {
+    "model": "fox",
+    "label": "Llama de las nueve sendas",
+    "family": "wild",
+    "elements": 12,
+    "fingerprint": "ea3dbaacfffbba39db9674350921cc3b1775eccbb9901e2035351fe3f50779a1"
+  },
+  "GHAST": {
+    "model": "ghast",
+    "label": "Máscara del lamento",
+    "family": "ember",
+    "elements": 29,
+    "fingerprint": "8e84f3c1573e55e957e6ccd8a7d6cc7b6c82f47e79b95a7c4a82f463a0228fc2"
+  },
+  "GIANT": {
+    "model": "giant",
+    "label": "Corona del coloso",
+    "family": "executioner",
+    "elements": 12,
+    "fingerprint": "f2bbe971b7e357db7788a6742d4d4ed7f5a9428c6cb49398805396c0c2cd153f"
+  },
+  "GLOW_SQUID": {
+    "model": "glow_squid",
+    "label": "Tentáculos de luz",
+    "family": "tide",
+    "elements": 27,
+    "fingerprint": "b5f48416f329ee9399fdfc25bcb15f428e3792f4bf0ba7ba3704f03baafd2ec6"
+  },
+  "GOAT": {
+    "model": "goat",
+    "label": "Astas de la cumbre",
+    "family": "bastion",
+    "elements": 14,
+    "fingerprint": "8b06ead348ca65f8b1f14b9ea1afc63176d03439ea20b0345393b63dcec0461a"
+  },
+  "GUARDIAN": {
+    "model": "guardian",
+    "label": "Ojo del arrecife",
+    "family": "tide",
+    "elements": 21,
+    "fingerprint": "1795c271f09031285ac0e659fb5f9789e34f20bcb70d606d6387dd173487dba6"
+  },
+  "HOGLIN": {
+    "model": "hoglin",
+    "label": "Colmillos de la forja",
+    "family": "ember",
+    "elements": 13,
+    "fingerprint": "6cb013e5bc0fef6b925791237277442dd6258e952a9c03e82a8207fe8b15fd0d"
+  },
+  "HORSE": {
+    "model": "horse",
+    "label": "Herradura del amanecer",
+    "family": "wild",
+    "elements": 9,
+    "fingerprint": "3efda10c695e406ec6fc2cd6d84f09385e4b83c91294630f45c6b890dc09143b"
+  },
+  "HUSK": {
+    "model": "husk",
+    "label": "Diadema del desierto",
+    "family": "executioner",
+    "elements": 13,
+    "fingerprint": "5ce5f766d0d278fab1129888365df16e75f353ecc1395d1f5e9279572267075d"
+  },
+  "IRON_GOLEM": {
+    "model": "iron_golem",
+    "label": "Bastión de hierro",
+    "family": "bastion",
+    "elements": 16,
+    "fingerprint": "02ea7ecaa7bcccba3fd6135df65782a3ca2f1b70fec2cc4fbe70356d4815dc9c"
+  },
+  "LLAMA": {
+    "model": "llama",
+    "label": "Estandarte del altiplano",
+    "family": "wild",
+    "elements": 14,
+    "fingerprint": "058895ed55819548ab368ec457671eaaea7834a6f3b8f51d85331bb57ee58f7a"
+  },
+  "MAGMA_CUBE": {
+    "model": "magma_cube",
+    "label": "Jaula de la caldera",
+    "family": "ember",
+    "elements": 22,
+    "fingerprint": "e0f6d3370c97b45a7ecd8031f65b42b724203a26695dbeda881c110b446a10fa"
+  },
+  "MOOSHROOM": {
+    "model": "mooshroom",
+    "label": "Jardín carmesí",
+    "family": "wild",
+    "elements": 21,
+    "fingerprint": "6a84db5e279d4e38f53b05f5e57c787c075a03a62b0abbfaa4abd344f65415ca"
+  },
+  "MULE": {
+    "model": "mule",
+    "label": "Herradura del guardián",
+    "family": "wild",
+    "elements": 9,
+    "fingerprint": "6b01b8f9c6500d52c8005ab820234149b2766212b3412514f104f6a459f7e407"
+  },
+  "OCELOT": {
+    "model": "ocelot",
+    "label": "Garras de la selva",
+    "family": "wild",
+    "elements": 16,
+    "fingerprint": "0c773597b7d0ddc9a2b91492cc65fb446aa5a564cdd0b79d365d24a07b810452"
+  },
+  "PANDA": {
+    "model": "panda",
+    "label": "Santuario de bambú",
+    "family": "wild",
+    "elements": 15,
+    "fingerprint": "b847b82006efc4ca9b647e45d7a0da3165094a3ba466a69872e94361360f0ac2"
+  },
+  "PARROT": {
+    "model": "parrot",
+    "label": "Plumas del prisma",
+    "family": "archer",
+    "elements": 16,
+    "fingerprint": "4ee093cde4c5fd4ddea3d643e7dd31e0b7e303f863b71e8e7e59013bc548fca0"
+  },
+  "PHANTOM": {
+    "model": "phantom",
+    "label": "Alas de la pesadilla",
+    "family": "sky",
+    "elements": 12,
+    "fingerprint": "e34b0e7c36c9c8ebcf62604ba08856fda8fede46b5e4317ddee8116ed8a19f7e"
+  },
+  "PIG": {
+    "model": "pig",
+    "label": "Sello de la abundancia",
+    "family": "wild",
+    "elements": 10,
+    "fingerprint": "8728db71aff7c30d989bb1b03e452b3d8b59c784afffb959472b5593ce617e50"
+  },
+  "PIGLIN_BRUTE": {
+    "model": "piglin_brute",
+    "label": "Colmillos del tesoro",
+    "family": "executioner",
+    "elements": 13,
+    "fingerprint": "f823d3a7225958ae7c206962c17a7e139b52f68dca455fd678f9a6414a3c618c"
+  },
+  "PILLAGER": {
+    "model": "pillager",
+    "label": "Emblema de la andanada",
+    "family": "archer",
+    "elements": 14,
+    "fingerprint": "4d6ece7a4061f514c3fa53c82d7a572d38c2fc720f21eda2093d0f88efb3bb70"
+  },
+  "POLAR_BEAR": {
+    "model": "polar_bear",
+    "label": "Garras de la escarcha",
+    "family": "bastion",
+    "elements": 8,
+    "fingerprint": "f4d456dd01d17c9ab1979d01ed3b2a64eae015eaf6609c536c90bb808e9861fe"
+  },
+  "RABBIT": {
+    "model": "rabbit",
+    "label": "Orejas de la luna",
+    "family": "wild",
+    "elements": 11,
+    "fingerprint": "8b02e04131584a19cb772615fe4652a587f6d8ef7c91290587990bce3fc5457a"
+  },
+  "RAVAGER": {
+    "model": "ravager",
+    "label": "Yelmo del asedio",
+    "family": "bastion",
+    "elements": 16,
+    "fingerprint": "165cbaa4c95822e47a7eb7a2b5030b3a6163d27608dfb7e818d6d97282a1e02c"
+  },
+  "SHEEP": {
+    "model": "sheep",
+    "label": "Corona del vellón",
+    "family": "wild",
+    "elements": 18,
+    "fingerprint": "9a8a09f5e7ffacdd7d9c3e3226afc629a76afc1f5680c60a14df3d333fa2b0ee"
+  },
+  "SHULKER": {
+    "model": "shulker",
+    "label": "Relicario del vacío",
+    "family": "void",
+    "elements": 21,
+    "fingerprint": "491c7e7d7e0acd15f2479866a13b15b253bab2c9e7954a106bce05ea332b5eb5"
+  },
+  "SKELETON": {
+    "model": "skeleton",
+    "label": "Arco del osario",
+    "family": "archer",
+    "elements": 12,
+    "fingerprint": "96a88d31383befb3c5bbedeb9afb6f007c044fd666021e07da9798c710489611"
+  },
+  "SLIME": {
+    "model": "slime",
+    "label": "Prisma gelatinoso",
+    "family": "venom",
+    "elements": 22,
+    "fingerprint": "e3500ede294f869f33fc77d49f70446d30e259f2edd67b476a8a260bf89ed3e3"
+  },
+  "SNIFFER": {
+    "model": "sniffer",
+    "label": "Jardín de los ancestros",
+    "family": "wild",
+    "elements": 18,
+    "fingerprint": "e856cfca13b8b54c55b2c2eea6fb3f788addd40fee26c29ae617074f3c22c5ad"
+  },
+  "SPIDER": {
+    "model": "spider",
+    "label": "Telar de la viuda",
+    "family": "venom",
+    "elements": 28,
+    "fingerprint": "2f3300d583ce537144331740bd3312e1c7290fee126002ec876ce06f3758b12e"
+  },
+  "SQUID": {
+    "model": "squid",
+    "label": "Corona abisal",
+    "family": "tide",
+    "elements": 27,
+    "fingerprint": "50aa55a6ce7b823fd1f99a8e8419a659269ee577eaf3187b625d07ded682aa13"
+  },
+  "STRAY": {
+    "model": "stray",
+    "label": "Arco del invierno",
+    "family": "archer",
+    "elements": 15,
+    "fingerprint": "63e10811911a09a94e018f733197f73d8c0f0cbd0f6e945b20714795b0851d46"
+  },
+  "TURTLE": {
+    "model": "turtle",
+    "label": "Caparazón de jade",
+    "family": "tide",
+    "elements": 26,
+    "fingerprint": "e921d73606b47e58ebe61566b7bd60b606be6e654e92e4b3b9bfc0b2b4988459"
+  },
+  "VINDICATOR": {
+    "model": "vindicator",
+    "label": "Estandarte del verdugo",
+    "family": "executioner",
+    "elements": 12,
+    "fingerprint": "eba5064f3c3024cfff3e0742f78725e11c928b602c16837548fdc1a1b0380c87"
+  },
+  "WARDEN": {
+    "model": "warden",
+    "label": "Costillas de sculk",
+    "family": "void",
+    "elements": 23,
+    "fingerprint": "8501a99afcfda9b6e328d616ffc2a22a8d70e76e63539d57fb22bf14044c3296"
+  },
+  "WITCH": {
+    "model": "witch",
+    "label": "Códice de la alquimia",
+    "family": "arcane",
+    "elements": 17,
+    "fingerprint": "abfc55a9f0e2ca38921536bb367abb2bc4c60915f14eedf0bd8cb2a5bb7bf0de"
+  },
+  "WITHER_SKELETON": {
+    "model": "wither_skeleton",
+    "label": "Obeliscos del eclipse",
+    "family": "executioner",
+    "elements": 14,
+    "fingerprint": "9c782473bc0148a4c586bf818233ab40469c6bbad95914b4b2c19b725a582759"
+  },
+  "WOLF": {
+    "model": "wolf",
+    "label": "Garras de la luna",
+    "family": "wild",
+    "elements": 17,
+    "fingerprint": "75da003f2e5ade58fc266c5bc3225122bd9f5f77570b9e7264505eb2923f85cf"
+  },
+  "ZOGLIN": {
+    "model": "zoglin",
+    "label": "Colmillos del ocaso",
+    "family": "ember",
+    "elements": 14,
+    "fingerprint": "81fc49855c0abc83a5ed52411d3af1d032856b00ffc26127f77a1445309cedff"
+  },
+  "ZOMBIE": {
+    "model": "zombie",
+    "label": "Corona del sepulturero",
+    "family": "executioner",
+    "elements": 13,
+    "fingerprint": "e83e80cd460694a8b66dc30bd4eb656e44832f2af84c475fa5b97bb33b7c2d4e"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "textures": {
-    "core": "cazajefes:attack/meteor",
-    "particle": "cazajefes:attack/meteor"
+    "core": "cazajefes:item/attack/meteor",
+    "particle": "cazajefes:item/attack/meteor"
   },
   "elements": [
     {

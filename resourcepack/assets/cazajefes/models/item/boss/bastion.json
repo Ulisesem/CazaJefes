@@ -1,7 +1,7 @@
 {
   "textures": {
-    "skin": "cazajefes:boss/bastion",
-    "particle": "cazajefes:boss/bastion"
+    "skin": "cazajefes:item/boss/bastion",
+    "particle": "cazajefes:item/boss/bastion"
   },
   "elements": [
     {

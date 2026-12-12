@@ -23,6 +23,7 @@ final class VisualPack implements Listener {
     private final Map<UUID,Attached> attached=new HashMap<>();
     private final Set<UUID> localPreview=new HashSet<>();
     private final BukkitTask task;
+    private final PackFigureGallery gallery;
     private String sha1="";
     private static final NamespacedKey GUI=new NamespacedKey("cazajefes","interface");
 
@@ -37,6 +38,7 @@ final class VisualPack implements Listener {
 
     VisualPack(CazaJefesPlugin plugin) {
         this.plugin=plugin;
+        gallery=new PackFigureGallery(plugin,this);
         File zip=new File(plugin.getDataFolder(),"visual-pack/CazaJefes-Visual.zip");
         try(var bundled=plugin.getResource("visual-pack/CazaJefes-Visual.zip")) {
             if(bundled!=null){zip.getParentFile().mkdirs();java.nio.file.Files.copy(bundled,zip.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
@@ -55,7 +57,9 @@ final class VisualPack implements Listener {
         var settings=PackModelSettings.read(BossTuning.section(definition,"packModel"),BossStyle.of(body.getType()).name().toLowerCase(Locale.ROOT));
         if(!settings.enabled())return;
         double range=Math.clamp(plugin.getConfig().getDouble("visual-pack.view-distance",40),16,64);
-        attached.put(body.getUniqueId(),new Attached(body,settings,new PackDisplay(VisualPackItems.ornament(settings.family()),this::ready,range,4)));
+        String figure=PackFigures.select(settings.figure(),body.getType());
+        ItemStack item=figure==null?VisualPackItems.ornament(settings.family()):VisualPackItems.figure(figure);
+        attached.put(body.getUniqueId(),new Attached(body,settings,new PackDisplay(item,this::ready,range,4)));
     }
 
     private void tick() {
@@ -68,7 +72,7 @@ final class VisualPack implements Listener {
             double pulse=model.charging?1.12+.06*Math.sin(phase*7):tick-model.released<8?1.2:1;
             double width=Math.max(.65,Math.min(4,model.body.getWidth()+.65));
             var at=model.body.getLocation().add(0,model.body.getHeight()*model.settings.height()+Math.sin(phase)*.035,0);
-            at.setYaw((float)(tick*model.settings.rotationSpeed()));at.setPitch(0);
+            at.setYaw(model.settings.followFacing()?model.body.getLocation().getYaw()+(float)(Math.sin(phase)*model.settings.rotationSpeed()*3):(float)(tick*model.settings.rotationSpeed()));at.setPitch(0);
             model.display.move(at,(float)(width*model.settings.scale()*pulse));
         }
     }
@@ -119,6 +123,7 @@ final class VisualPack implements Listener {
 
     void command(CommandSender sender,String[] args) {
         if(!(sender instanceof Player player)){sender.sendMessage("Este comando requiere un jugador.");return;}
+        if(args.length>1&&args[1].equalsIgnoreCase("figuras")){if(ready(player))gallery.open(player,0);else{player.sendMessage("§eEspera a que termine de cargarse el paquete para abrir la galería.");plugin.cinematics.offer(player);}return;}
         if(args.length>1 && args[1].equalsIgnoreCase("local")){
             if(!player.hasPermission("cazajefes.admin")){player.sendMessage("No tienes permiso para activar la prueba local.");return;}
             if(plugin.cinematics.required()){player.sendMessage("§eEl paquete es obligatorio y su carga se verifica automáticamente. Usa /ri pack cargar si aún no se ha enviado.");return;}

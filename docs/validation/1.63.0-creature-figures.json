@@ -1,0 +1,21 @@
+{
+  "version": "1.63.0",
+  "date": "2026-12-11",
+  "tests": {
+    "ai": 74,
+    "CazaJefes": 422
+  },
+  "total": 496,
+  "rootCause": "Custom textures were outside the vanilla 1.21.11 items atlas",
+  "fix": "All custom item model textures moved below textures/item/",
+  "models": 154,
+  "creatureFigures": 59,
+  "bossDefinitions": 168,
+  "maximumFigureElements": 49,
+  "sha1": "0d45f4b9a9c54607b626d6d82b31d9455be3950c",
+  "sha256": "8a708ad0029787771458cc46ddc84b3381b9bbb2cdc5c01001671fef8d7f5b6d",
+  "bytes": 1846877,
+  "gradleCI": "Pending",
+  "publicAsset": "Pending",
+  "realClientTest": "Pending; supplied preview is a geometric render, not a Minecraft screenshot"
+}

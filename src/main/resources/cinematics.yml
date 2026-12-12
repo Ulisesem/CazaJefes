@@ -2,8 +2,8 @@
 # Se envía al entrar; el cliente debe aceptarlo para permanecer en el servidor.
 # Se conserva la clave audio-pack de versiones anteriores. Reiniciar tras editar.
 audio-pack:
-  url: "https://github.com/Ulisesem/CazaJefes/releases/download/visual-pack-1.62.1/CazaJefes-Visual.zip"
-  sha1: "010ea6ffd0cc132d084a95d8a79e1cc82e1ac983"
+  url: "https://github.com/Ulisesem/CazaJefes/releases/download/visual-pack-1.63.0/CazaJefes-Visual.zip"
+  sha1: "0d45f4b9a9c54607b626d6d82b31d9455be3950c"
   required: true
   timeout-seconds: 120
 

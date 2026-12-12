@@ -32,7 +32,9 @@ jobs:
           gradle-version: '8.14.3'
 
       - name: Build with Gradle
-        run: gradle --no-daemon clean build
+        run: |
+          python3 tools/validate_visual_pack.py
+          gradle --no-daemon clean build
 
       - name: Upload CazaJefes JAR
         uses: actions/upload-artifact@v7
@@ -92,6 +94,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build and verify canonical resource pack
         run: |
+          python3 tools/validate_visual_pack.py
           python3 tools/package_visual_pack.py
           python3 - <<'PY'
           from pathlib import Path
@@ -121,5 +124,4 @@ jobs:
           else
             gh release create "$tag" "$zip" "$hash" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "CazaJefes: paquete visual $version" --notes "Paquete obligatorio para Java 1.21.11. Incluye modelos ornamentales, iconos, interfaces y sonidos. La URL y el SHA-1 ya vienen configurados en CazaJefes $version."
           fi
-
 

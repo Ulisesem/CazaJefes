@@ -139,7 +139,9 @@
       "family": "bastion",
       "scale": 1,
       "height": 0.55,
-      "rotationSpeed": 1.5
+      "rotationSpeed": 1.5,
+      "figure": "ravager",
+      "followFacing": true
     }
   },
   "ai": {

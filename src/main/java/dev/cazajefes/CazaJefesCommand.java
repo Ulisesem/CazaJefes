@@ -178,7 +178,7 @@ public final class CazaJefesCommand implements CommandExecutor, TabCompleter, Li
          out.addAll(List.of("pruebas","counters","pack"));out.add("provocar");out.addAll(List.of("help","estadisticas","ranking","particulas","bestiario","bosses","recetas","canjear","catalogo","compass","rares","enchants"));
          for(String action:List.of("spawnpoint","egg","boss","reload"))if(isAdmin(sender,"rareitemhunter.admin."+action))out.add(action);
          if(isAdmin(sender,"rareitemhunter.admin.egg"))out.add("eggs");if(isAdmin(sender,"rareitemhunter.admin.essence"))out.addAll(List.of("get","give","rare","book","essence","fragment","tribute","armor","weapon","equipo","materiales"));if(isAdmin(sender,"rareitemhunter.admin.diagnostico"))out.addAll(List.of("diagnostico","rares-debug"));
-      }else if(root.equals("pack")){if(args.length==2)out.addAll(List.of("cargar","local","off"));}else if(root.equals("particulas")){if(args.length==2)out.addAll(List.of("baja","media","alta","off"));}
+      }else if(root.equals("pack")){if(args.length==2)out.addAll(List.of("cargar","local","off","figuras"));}else if(root.equals("particulas")){if(args.length==2)out.addAll(List.of("baja","media","alta","off"));}
       else if(root.equals("spawnpoint")&&isAdmin(sender,"rareitemhunter.admin.spawnpoint")){
          if(args.length==2)out.addAll(List.of("list","timer","off","delete"));
          else if(args.length==3&&List.of("timer","off","delete").contains(args[1].toLowerCase(java.util.Locale.ROOT))){var section=plugin.getConfig().getConfigurationSection("spawnpoints");if(section!=null)out.addAll(section.getKeys(false));}

@@ -138,7 +138,9 @@
       "family": "tide",
       "scale": 1,
       "height": 0.55,
-      "rotationSpeed": 1.5
+      "rotationSpeed": 1.5,
+      "figure": "dolphin",
+      "followFacing": true
     }
   },
   "ai": {

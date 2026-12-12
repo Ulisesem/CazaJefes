@@ -1,7 +1,7 @@
 {
   "textures": {
-    "skin": "cazajefes:boss/void",
-    "particle": "cazajefes:boss/void"
+    "skin": "cazajefes:item/boss/void",
+    "particle": "cazajefes:item/boss/void"
   },
   "elements": [
     {

@@ -85,7 +85,7 @@ def geometry():
    for x in range(16):
     if (x+y)%5==0:d.point((x,y),fill=accent)
     if (x*3+y)%11==0:d.point((x,y),fill='#272039')
-  save_png(f'boss/{family}.png',texture)
+  save_png(f'item/boss/{family}.png',texture)
   boxes=[]
   def cube(x,y,z,w,h,depth):
    boxes.append({'from':[round(x-w/2,3),round(y-h/2,3),round(z-depth/2,3)],'to':[round(x+w/2,3),round(y+h/2,3),round(z+depth/2,3)],'faces':{f:{'uv':[0,0,16,16],'texture':'#skin'} for f in ['north','south','east','west','up','down']}})
@@ -101,14 +101,14 @@ def geometry():
    elif family=='wild':cube(x,8,z,2,1,4);cube(x,9,z,1,1,2)
    elif family=='venom':cube(x,8+(j%2)*2,z,1,3,1)
    else:cube(x,8,z,1.2,2.5,1.2)
-  save_json(ASSETS/'models/item/boss'/f'{family}.json',{'textures':{'skin':f'cazajefes:boss/{family}','particle':f'cazajefes:boss/{family}'},'elements':boxes,'display':{'fixed':{'rotation':[0,0,0],'translation':[0,0,0],'scale':[1,1,1]},'head':{'rotation':[0,0,0],'translation':[0,0,0],'scale':[1,1,1]}}})
+  save_json(ASSETS/'models/item/boss'/f'{family}.json',{'textures':{'skin':f'cazajefes:item/boss/{family}','particle':f'cazajefes:item/boss/{family}'},'elements':boxes,'display':{'fixed':{'rotation':[0,0,0],'translation':[0,0,0],'scale':[1,1,1]},'head':{'rotation':[0,0,0],'translation':[0,0,0],'scale':[1,1,1]}}})
   save_json(ASSETS/'items/boss'/f'{family}.json',{'model':{'type':'minecraft:model','model':f'cazajefes:item/boss/{family}'}})
  # A cut obsidian core with luminous fractures; actual impact remains controlled by the AI.
  tex=Image.new('RGBA',(16,16),'#242032');d=ImageDraw.Draw(tex)
  d.line([(0,3),(5,6),(3,10),(11,13),(15,11)],fill='#ffb14b',width=2);d.line([(11,0),(9,7),(15,9)],fill='#fa5426',width=2)
- save_png('attack/meteor.png',tex)
+ save_png('item/attack/meteor.png',tex)
  faces={f:{'uv':[0,0,16,16],'texture':'#core'} for f in ['north','south','east','west','up','down']}
- save_json(ASSETS/'models/item/attack/meteor.json',{'textures':{'core':'cazajefes:attack/meteor','particle':'cazajefes:attack/meteor'},'elements':[{'from':[2,2,2],'to':[14,14,14],'faces':faces},{'from':[4,4,0],'to':[12,12,16],'faces':faces}],'display':{'head':{'rotation':[15,0,22.5],'translation':[0,0,0],'scale':[1.7,1.7,1.7]}}})
+ save_json(ASSETS/'models/item/attack/meteor.json',{'textures':{'core':'cazajefes:item/attack/meteor','particle':'cazajefes:item/attack/meteor'},'elements':[{'from':[2,2,2],'to':[14,14,14],'faces':faces},{'from':[4,4,0],'to':[12,12,16],'faces':faces}],'display':{'head':{'rotation':[15,0,22.5],'translation':[0,0,0],'scale':[1.7,1.7,1.7]}}})
  save_json(ASSETS/'items/attack/meteor.json',{'model':{'type':'minecraft:model','model':'cazajefes:item/attack/meteor'}})
 
 def interface():
@@ -190,9 +190,20 @@ def build():
  from package_visual_pack import canonical_entries,write_zip
  write_zip(destination,canonical_entries())
  data=destination.read_bytes();manifest={'minecraft':'1.21.11','sha1':hashlib.sha1(data).hexdigest(),'sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data),'familyModels':len(FAMILIES),'audioClips':30,'essenceIcons':32,'bookIcons':32}
+ figures=ROOT/'src/main/resources/visual-pack-figures.json'
+ if figures.exists():
+  catalog=json.loads(figures.read_text(encoding='utf-8'));manifest.update(creatureFigures=len(catalog),maximumFigureElements=max(f['elements'] for f in catalog.values()))
  save_json(ROOT/'docs/visual/manifest.json',manifest);print(json.dumps(manifest))
 
 if __name__=='__main__':
  parser=argparse.ArgumentParser();parser.add_argument('--ffmpeg',default=shutil.which('ffmpeg'));args=parser.parse_args()
  if not args.ffmpeg:parser.error('ffmpeg is required to author original OGG clips')
- icons();geometry();interface();mappings();audio(args.ffmpeg);build()
+ icons();geometry();interface();mappings();audio(args.ffmpeg)
+ from boss_figures import build as figures
+ figures(ROOT,FAMILIES)
+ for family in FAMILIES:
+  obsolete=ASSETS/f'textures/boss/{family}.png'
+  if obsolete.exists():obsolete.unlink()
+ obsolete=ASSETS/'textures/attack/meteor.png'
+ if obsolete.exists():obsolete.unlink()
+ build()
